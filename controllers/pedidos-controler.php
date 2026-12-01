@@ -9,11 +9,11 @@ $action = $_GET['action'] ?? $_POST['action'] ?? '';
 try {
     switch ($action) {
 
-        // -------------------------------------------------------------
-        // 1. LISTAR PEDIDOS Y CALCULAR KPIS
-        // -------------------------------------------------------------
+       
+       
+        
         case 'listar':
-            // Consulta de pedidos con datos del cliente
+          
             $sql = "SELECT p.id_pedido, p.id_usuario, p.total, p.estado, 
                            p.metodo_pago, p.direccion_envio, p.fecha_pedido,
                            CONCAT(u.nombre, ' ', u.apellido) AS cliente_nombre,
@@ -25,7 +25,6 @@ try {
             $stmt = $pdo->query($sql);
             $pedidos = $stmt->fetchAll();
 
-            // Cálculo de métricas KPI
             $kpiTotalVentas = 0.00;
             $kpiPendientes = 0;
             $kpiEntregados = 0;
@@ -56,9 +55,7 @@ try {
             ]);
             break;
 
-        // -------------------------------------------------------------
-        // 2. OBTENER DETALLE COMPLETO DE UNA ORDEN
-        // -------------------------------------------------------------
+      
         case 'obtener_detalle':
             $id_pedido = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
             if (!$id_pedido) {
@@ -66,7 +63,7 @@ try {
                 exit;
             }
 
-            // Datos de cabecera del pedido y comprador
+           
             $sqlPedido = "SELECT p.*, CONCAT(u.nombre, ' ', u.apellido) AS cliente_nombre, u.telefono, u.email
                           FROM pedidos p
                           INNER JOIN usuarios u ON p.id_usuario = u.id_usuario
@@ -80,7 +77,7 @@ try {
                 exit;
             }
 
-            // Desglose de ítems comprados
+           
             $sqlItems = "SELECT d.id_detalle, d.cantidad, d.precio_unitario,
                                 (d.cantidad * d.precio_unitario) AS subtotal,
                                 pr.nombre AS producto_nombre,
@@ -98,9 +95,7 @@ try {
             echo json_encode(['status' => 'success', 'data' => $pedido]);
             break;
 
-        // -------------------------------------------------------------
-        // 3. CAMBIAR ESTADO DEL PEDIDO (CON CONTROL DE STOCK EN CANCELACIÓN)
-        // -------------------------------------------------------------
+        
         case 'cambiar_estado':
             $id_pedido    = filter_input(INPUT_POST, 'id_pedido', FILTER_VALIDATE_INT);
             $nuevo_estado = trim($_POST['estado'] ?? '');
@@ -113,7 +108,7 @@ try {
 
             $pdo->beginTransaction();
 
-            // 1. Obtener estado previo
+            
             $stmtCheck = $pdo->prepare("SELECT estado FROM pedidos WHERE id_pedido = ? FOR UPDATE");
             $stmtCheck->execute([$id_pedido]);
             $pedidoActual = $stmtCheck->fetch();

@@ -11,7 +11,7 @@
 <body>
 <?php include __DIR__ . '/../../includes/navbar-admin-principal.php'; ?>
     <main class="admin-container">
-        <!-- Encabezado del módulo -->
+        
         <header class="module-header">
             <div class="header-titles">
                 <h1>Gestión de Productos</h1>
@@ -22,7 +22,7 @@
             </button>
         </header>
 
-        <!-- Barra de herramientas: Búsqueda y Filtros -->
+        
         <section class="toolbar-section">
             <div class="search-box">
                 <i class="fa-solid fa-magnifying-glass"></i>

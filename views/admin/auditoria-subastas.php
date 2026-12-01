@@ -49,7 +49,7 @@ if ($tipo === 'pujas') {
 
         <section class="table-card">
             <?php if ($tipo === 'pujas'): ?>
-                <!-- TABLA HISTORIAL DE PUJAS (auditoria_subastas) -->
+                
                 <table class="admin-table">
                     <thead>
                         <tr>
@@ -103,7 +103,7 @@ if ($tipo === 'pujas') {
                     </tbody>
                 </table>
             <?php else: ?>
-                <!-- TABLA CAMBIOS EN SUBASTAS (auditoria general) -->
+                
                 <table class="admin-table">
                     <thead>
                         <tr>
