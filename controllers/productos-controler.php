@@ -5,13 +5,13 @@ require_once __DIR__ . '/../config/conexion.php';
 
 $action = $_GET['action'] ?? $_POST['action'] ?? '';
 
-// Directorio para almacenar imágenes
+
 $uploadDir = dirname(__DIR__) . '/public/uploads/productos/';
 if (!file_exists($uploadDir)) {
     mkdir($uploadDir, 0777, true);
 }
 
-// Función auxiliar para mover archivos subidos
+
 function guardarImagen($file, $uploadDir) {
     if (!isset($file) || $file['error'] !== UPLOAD_ERR_OK) {
         return null;
@@ -35,9 +35,9 @@ function guardarImagen($file, $uploadDir) {
 try {
     switch ($action) {
 
-        // -------------------------------------------------------------
-        // 1. LISTAR PRODUCTOS (con total de variantes asociadas)
-        // -------------------------------------------------------------
+        
+        // 1. LISTAR PRODUCTOS 
+        
         case 'listar':
             $sql = "SELECT p.id_producto, p.nombre, p.descripcion, p.precio, p.stock, 
                            p.categoria, p.calificacion, p.estado, p.foto_pro,
@@ -53,9 +53,9 @@ try {
             echo json_encode(['status' => 'success', 'data' => $productos]);
             break;
 
-        // -------------------------------------------------------------
-        // 2. OBTENER DETALLE DE UN PRODUCTO Y SUS VARIANTES
-        // -------------------------------------------------------------
+       
+        //  OBTENER DETALLE DE UN PRODUCTO Y SUS VARIANTES q god
+        
         case 'obtener':
             $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
             if (!$id) {
@@ -81,9 +81,9 @@ try {
             echo json_encode(['status' => 'success', 'data' => $producto]);
             break;
 
-        // -------------------------------------------------------------
-        // 3. GUARDAR / EDITAR PRODUCTO CON TRANSACCIÓN PDO
-        // -------------------------------------------------------------
+      
+        // 3. GUARDAR / EDITAR PRODUCTO
+        
         case 'guardar':
             $id_producto  = !empty($_POST['id_producto']) ? (int)$_POST['id_producto'] : null;
             $nombre       = trim($_POST['nombre'] ?? '');
@@ -133,7 +133,6 @@ try {
                 $tallas = $_POST['tallas'];
                 $colores = $_POST['colores'] ?? [];
 
-                // 1. Mapeo de fotos por COLOR (para que diferentes tallas del mismo color compartan foto1_pro y foto2_pro)
                 $fotosPorColor = [];
 
                 foreach ($tallas as $index => $talla) {
@@ -186,7 +185,7 @@ try {
                     }
                 }
 
-                // 2. Guardar o actualizar cada combinación (talla, color) asignando las fotos de su color
+                // 2. Guardar o actualizar cada combinación (talla, color) 
                 foreach ($tallas as $index => $talla) {
                     $tallaVal = trim($talla);
                     $colorVal = trim($colores[$index] ?? '');

@@ -1,7 +1,7 @@
 <?php
 header('Content-Type: application/json; charset=utf-8');
 
-// Conexión centralizada a la base de datos
+
 require_once __DIR__ . '/../config/conexion.php';
 
 $action = $_GET['action'] ?? $_POST['action'] ?? '';
@@ -9,16 +9,13 @@ $action = $_GET['action'] ?? $_POST['action'] ?? '';
 try {
     switch ($action) {
 
-        // -------------------------------------------------------------
-        // 1. LISTAR EVENTOS DE AUDITORÍA Y CALCULAR KPIS
-        // -------------------------------------------------------------
         case 'listar':
             $grupo           = trim($_GET['grupo'] ?? 'todas');
             $tablaFiltro     = trim($_GET['tabla'] ?? '');
             $operacionFiltro = trim($_GET['operacion'] ?? '');
             $busqueda        = trim($_GET['q'] ?? '');
 
-            // Grupos para segmentar auditorías
+            
             $gruposTablas = [
                 'productos' => ['productos', 'variantes_producto'],
                 'pedidos'   => ['pedidos', 'detalle_pedidos'],
@@ -60,7 +57,7 @@ try {
             $stmt->execute($params);
             $logs = $stmt->fetchAll();
 
-            // Cálculo de métricas KPI según el grupo activo
+            
             $sqlKpis = "SELECT 
                             COUNT(*) AS total_logs,
                             SUM(CASE WHEN operacion = 'INSERT' THEN 1 ELSE 0 END) AS inserts,
@@ -90,9 +87,7 @@ try {
             ]);
             break;
 
-        // -------------------------------------------------------------
-        // 2. OBTENER DETALLE COMPLETO Y PARSEAR JSON (DIFF)
-        // -------------------------------------------------------------
+        
         case 'obtener_detalle':
             $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
             if (!$id) {
@@ -109,7 +104,7 @@ try {
                 exit;
             }
 
-            // Decodificar campos JSON para entregar objetos estructurados
+            
             $log['datos_anteriores'] = !empty($log['datos_anteriores']) ? json_decode($log['datos_anteriores'], true) : null;
             $log['datos_nuevos']     = !empty($log['datos_nuevos'])     ? json_decode($log['datos_nuevos'], true) : null;
 

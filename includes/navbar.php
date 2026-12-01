@@ -20,7 +20,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             <li><a href="../views/catalogo.php" class="<?php echo ($current_page === 'catalogo.php') ? 'active' : ''; ?>">Catálogo</a></li>
             <li><a href="../views/subastas.php" class="<?php echo ($current_page === 'subastas.php') ? 'active' : ''; ?>">Subastas</a></li>
             <li><a href="../views/asesores.php" class="<?php echo ($current_page === 'asesores.php') ? 'active' : ''; ?>">Asesores</a></li>
-            <li><a href="#">Probador</a></li>
+            
         </ul>
 
         <div class="nav-actions">

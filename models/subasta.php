@@ -7,16 +7,12 @@ class subasta{
     }
 
     public function obtenersubastasactivas(){
-        $sql = "SELECT s.*, p.nombre, p.descripcion, p.precio AS precio_original, p.foto_pro, p.foto_pro AS foto,
-                       (SELECT COUNT(*) FROM pujas pu WHERE pu.id_subasta = s.id_subasta) AS total_pujas
-                FROM subastas s
-                INNER JOIN productos p ON s.id_producto = p.id_producto
-                WHERE s.estado = 'activa' AND s.fecha_fin > NOW()
-                ORDER BY s.fecha_fin ASC";
+        
+        $sql = "CALL sp_obtener_subastas_activas()";   //procedimientos presentar 
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-                $stmt = $this->pdo->prepare($sql);
-                $stmt->execute();
-                return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function obtenerporid($id_subasta) {

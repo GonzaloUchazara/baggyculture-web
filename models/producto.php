@@ -23,19 +23,20 @@ class Producto {
     }
 
     public function obtenerTodos() {
-        $sql = "SELECT * FROM productos ORDER BY id_producto DESC";
+        $sql = "SELECT * FROM productos ORDER BY id_producto DESC"; 
         $stmt = $this->pdo->query($sql);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function obtenerActivos() {
-        $sql = "SELECT * FROM productos WHERE estado = 'activo' ORDER BY nombre ASC";
-        $stmt = $this->pdo->query($sql);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
+    public function obtenerActivosSP() {   //procedimiento
+    $sql = "CALL sp_obtener_productos_activos()";
+    $stmt = $this->pdo->prepare($sql);
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
 
     public function eliminar($id_producto) {
-        $sql = "DELETE FROM productos WHERE id_producto = :id";
+        $sql = "CALL sp_eliminar_producto(:id)";
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([':id' => $id_producto]);
     }
