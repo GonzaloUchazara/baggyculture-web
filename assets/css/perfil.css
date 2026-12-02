@@ -428,3 +428,230 @@
     background: #e2e8f0;
     color: #0f172a;
 }
+
+
+
+
+.pedidos-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+.pedidos-vacio {
+    text-align: center;
+    color: #6b7280;
+    padding: 30px;
+    background: #f9fafb;
+    border: 1px dashed #d1d5db;
+    border-radius: 10px;
+}
+.pedido-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+}
+.pedido-header {
+    background: #f8fafc;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-bottom: 1px solid #e5e7eb;
+}
+.pedido-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.pedido-id {
+    font-weight: 700;
+    color: #111827;
+    font-size: 0.95rem;
+}
+.pedido-fecha {
+    font-size: 0.8rem;
+    color: #6b7280;
+}
+.pedido-estado-total {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.pedido-total {
+    font-weight: 700;
+    color: #111827;
+}
+.estado-badge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+.estado-pendiente { background: #fef3c7; color: #b45309; }
+.estado-pagado,
+.estado-enviado   { background: #dbeafe; color: #1d4ed8; }
+.estado-entregado { background: #d1fae5; color: #047857; }
+.estado-cancelado { background: #fee2e2; color: #b91c1c; }
+.pedido-items {
+    padding: 12px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.pedido-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f3f4f6;
+}
+.pedido-item:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+.pedido-item-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.pedido-item-img {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #e5e7eb;
+}
+.pedido-item-nombre {
+    font-weight: 600;
+    color: #111827;
+    font-size: 0.92rem;
+    text-decoration: none;
+}
+.pedido-item-nombre:hover {
+    text-decoration: underline;
+}
+.pedido-item-detalle {
+    font-size: 0.8rem;
+    color: #6b7280;
+    margin-top: 2px;
+}
+.pedido-item-accion {
+    text-align: right;
+    min-width: 170px;
+}
+.btn-calificar {
+    background: #111827;
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.btn-calificar:hover {
+    background: #10b981;
+}
+.resena-hecha {
+    font-size: 0.82rem;
+    color: #059669;
+    font-weight: 600;
+}
+.resena-hecha-estrellas {
+    color: #f59e0b;
+    font-size: 0.95rem;
+    display: block;
+}
+.resena-bloqueada {
+    font-size: 0.78rem;
+    color: #9ca3af;
+}
+/* Modal de reseña */
+.modal-resena-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 16px;
+}
+.modal-resena-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+.modal-resena-card h3 {
+    margin: 0 0 4px 0;
+    color: #111827;
+}
+.modal-resena-sub {
+    margin: 0 0 16px 0;
+    font-size: 0.85rem;
+    color: #6b7280;
+}
+.star-selector {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+.star-btn {
+    background: none;
+    border: none;
+    font-size: 2rem;
+    color: #d1d5db;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+    transition: transform 0.1s, color 0.15s;
+}
+.star-btn.active {
+    color: #f59e0b;
+}
+.star-btn:hover {
+    transform: scale(1.1);
+}
+.modal-label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 6px;
+}
+.modal-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    resize: vertical;
+}
+.resena-feedback {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+}
+.resena-feedback.error { background: #fee2e2; color: #b91c1c; }
+.resena-feedback.success { background: #d1fae5; color: #047857; }
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 16px;
+}
+@media (max-width: 640px) {
+    .pedido-item {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .pedido-item-accion {
+        text-align: left;
+    }
+}

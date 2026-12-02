@@ -29,15 +29,24 @@ class Producto {
     }
 
     public function obtenerActivosSP() {   //procedimiento
-    $sql = "CALL sp_obtener_productos_activos()";
-    $stmt = $this->pdo->prepare($sql);
-    $stmt->execute();
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
-}
+        $sql = "CALL sp_obtener_productos_activos()";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute();
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $stmt->closeCursor();
+        return $rows;
+    }
 
     public function eliminar($id_producto) {
         $sql = "CALL sp_eliminar_producto(:id)";
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([':id' => $id_producto]);
+    }
+
+    public function obtenerPorId($idProducto)
+    {
+        $stmt = $this->pdo->prepare("SELECT id_producto, nombre, descripcion, categoria, foto_pro FROM productos WHERE id_producto = :id AND estado = 'activo'");
+        $stmt->execute([':id' => $idProducto]);
+        return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 }

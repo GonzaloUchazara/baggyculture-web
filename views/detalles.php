@@ -48,6 +48,37 @@ foreach ($variantes as $v) {
 if (empty($fotos_galeria) && !empty($producto['foto_pro'])) {
     $fotos_galeria[] = $producto['foto_pro'];
 }
+
+$stmtStats = $pdo->prepare("
+    SELECT COUNT(*) AS total_resenas,
+           COALESCE(ROUND(AVG(puntuacion), 1), 0) AS promedio
+    FROM resenas
+    WHERE id_producto = :id
+");
+$stmtStats->execute(['id' => $id_producto]);
+$statsResenas  = $stmtStats->fetch(PDO::FETCH_ASSOC);
+$total_resenas = (int)$statsResenas['total_resenas'];
+$promedio_real = (float)$statsResenas['promedio'];
+
+$stmtResenas = $pdo->prepare("
+    SELECT r.puntuacion, r.comentario, r.fecha_creacion,
+           u.nombre, u.apellido, u.foto_perfil
+    FROM resenas r
+    INNER JOIN usuarios u ON r.id_usuario = u.id_usuario
+    WHERE r.id_producto = :id
+    ORDER BY r.fecha_creacion DESC
+");
+
+$stmtResenas->execute(['id' => $id_producto]);
+$resenas = $stmtResenas->fetchAll(PDO::FETCH_ASSOC);
+function renderEstrellas($valor) {
+    $llenas = (int)round($valor);
+    $html = '';
+    for ($i = 1; $i <= 5; $i++) {
+        $html .= $i <= $llenas ? '<span class="star-filled">★</span>' : '<span class="star-empty">★</span>';
+    }
+    return $html;
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -84,6 +115,15 @@ if (empty($fotos_galeria) && !empty($producto['foto_pro'])) {
         <section class="info-col">
             <span class="category-tag"><?= strtoupper(htmlspecialchars($producto['categoria'])) ?></span>
             <h1 class="product-title"><?= htmlspecialchars($producto['nombre']) ?></h1>
+            <a href="#resenas" class="rating-summary-link">
+                <span class="rating-stars"><?= renderEstrellas($promedio_real) ?></span>
+                <?php if ($total_resenas > 0): ?>
+                    <span class="rating-score"><?= number_format($promedio_real, 1) ?></span>
+                    <span class="rating-count">(<?= $total_resenas ?> <?= $total_resenas === 1 ? 'reseña' : 'reseñas' ?>)</span>
+                <?php else: ?>
+                    <span class="rating-count">Sin calificaciones aún</span>
+                <?php endif; ?>
+            </a>
             <p class="product-desc"><?= nl2br(htmlspecialchars($producto['descripcion'])) ?></p>
             
             <div class="product-price">
@@ -129,6 +169,60 @@ if (empty($fotos_galeria) && !empty($producto['foto_pro'])) {
     </section>
 
       
+
+
+
+
+    <section id="resenas" class="reviews-section">
+        <div class="reviews-header">
+            <div>
+                <h2 class="reviews-title">Opiniones de clientes</h2>
+                <p class="reviews-note">
+                    Solo los clientes con pedidos entregados pueden calificar este producto desde
+                    
+                </p>
+            </div>
+            <div class="reviews-average-box">
+                <div class="avg-number"><?= $total_resenas > 0 ? number_format($promedio_real, 1) : '0.0' ?></div>
+                <div>
+                    <div class="rating-stars rating-stars-lg"><?= renderEstrellas($promedio_real) ?></div>
+                    <div class="avg-total"><?= $total_resenas ?> <?= $total_resenas === 1 ? 'calificación' : 'calificaciones' ?></div>
+                </div>
+            </div>
+        </div>
+        <?php if (empty($resenas)): ?>
+            <div class="reviews-empty">
+                Este producto todavía no tiene comentarios. ¡Compra y califícalo cuando recibas tu pedido!
+            </div>
+        <?php else: ?>
+            <div class="reviews-list">
+                <?php foreach ($resenas as $r): 
+                    $fotoUsuario = !empty($r['foto_perfil']) ? $r['foto_perfil'] : 'default_user.jpg';
+                ?>
+                    <article class="review-card">
+                        <div class="review-top">
+                            <div class="review-user">
+                                <img src="../public/uploads/perfil/<?= htmlspecialchars($fotoUsuario) ?>" alt="Avatar" class="review-avatar">
+                                <div>
+                                    <div class="review-author">
+                                        <?= htmlspecialchars($r['nombre'] . ' ' . $r['apellido']) ?>
+                                        <span class="verified-badge">Compra verificada</span>
+                                    </div>
+                                    <div class="review-date"><?= date('d/m/Y H:i', strtotime($r['fecha_creacion'])) ?></div>
+                                </div>
+                            </div>
+                            <div class="rating-stars"><?= renderEstrellas($r['puntuacion']) ?></div>
+                        </div>
+                        <?php if (!empty(trim((string)$r['comentario']))): ?>
+                            <p class="review-comment"><?= nl2br(htmlspecialchars($r['comentario'])) ?></p>
+                        <?php else: ?>
+                            <p class="review-comment review-no-text">Calificó sin dejar comentario escrito.</p>
+                        <?php endif; ?>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </section>
     </main>
 
     <script>
