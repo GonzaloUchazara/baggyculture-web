@@ -17,9 +17,14 @@
                 <h1>Gestión de Productos</h1>
                 <p>Administra el catálogo, stock global, estados y variantes de prendas.</p>
             </div>
-            <button id="btnOpenModal" class="btn btn-primary">
-                <i class="fa-solid fa-plus"></i> Nuevo Producto
-            </button>
+            <div class="header-actions">
+                <button type="button" id="btnOpenCatModal" class="btn btn-secondary">
+                    <i class="fa-solid fa-tags"></i> Categorías
+                </button>
+                <button type="button" id="btnOpenModal" class="btn btn-primary">
+                    <i class="fa-solid fa-plus"></i> Nuevo Producto
+                </button>
+            </div>
         </header>
 
         
@@ -36,11 +41,7 @@
                     <option value="agotado">Agotado</option>
                 </select>
                 <select id="filterCategoria" class="form-select">
-                    <option value="">Todas las categorías</option>
-                    <option value="Poleras">Poleras</option>
-                    <option value="Pantalones">Pantalones</option>
-                    <option value="Hoodies">Hoodies</option>
-                    <option value="Accesorios">Accesorios</option>
+                <option value="">Todas las categorías</option>
                 </select>
             </div>
         </section>
@@ -76,7 +77,7 @@
                 <h3 id="modalTitle">Nuevo Producto</h3>
                 <button type="button" class="btn-close" id="btnCloseModal">&times;</button>
             </div>
-            
+
             <form id="productForm" enctype="multipart/form-data">
                 <input type="hidden" id="id_producto" name="id_producto">
 
@@ -86,7 +87,7 @@
                     <div class="form-grid">
                         <div class="form-group col-span-2">
                             <label for="nombre">Nombre de la prenda</label>
-                            <input type="text" id="nombre" name="nombre" class="form-control" placeholder="Ej. Baggy Cargo Jeans V2" required maxlength="50">
+                            <input type="text" id="nombre" name="nombre" class="form-control" placeholder="Ej. Baggy Cargo Jeans V2" required minlength="6" maxlength="50">
                         </div>
 
                         <div class="form-group col-span-2">
@@ -96,7 +97,7 @@
 
                         <div class="form-group">
                             <label for="precio">Precio (Bs.)</label>
-                            <input type="number" id="precio" name="precio" class="form-control" min="1" step="1" placeholder="Ej. 180" required>
+                            <input type="number" id="precio" name="precio" class="form-control" min="45" step="1" placeholder="Ej. 180" required>
                         </div>
 
                         <div class="form-group">
@@ -105,8 +106,15 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="categoria">Categoría</label>
-                            <input type="text" id="categoria" name="categoria" class="form-control" placeholder="Ej. Hoodies" required>
+                            <label for="id_categoria">Categoría</label>
+                        <div class="input-with-btn">
+                        <select id="id_categoria" name="id_categoria" class="form-select" required>
+                            <option value="">Selecciona una categoría</option>
+                        </select>
+                        <button type="button" id="btnQuickAddCat" class="btn btn-secondary btn-sm" title="Nueva categoría">
+                        <i class="fa-solid fa-plus"></i>
+                        </button>
+                        </div>
                         </div>
 
                         <div class="form-group">
@@ -145,6 +153,50 @@
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="categoryModal">
+        <div class="modal-card category-modal-card">
+            <div class="modal-header">
+                <h3>Gestión de Categorías</h3>
+                <button type="button" class="btn-close" id="btnCloseCatModal">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                <form id="categoryForm" class="category-add-form">
+                    <label for="newCategoryName" class="field-label-sm">Nueva categoría</label>
+                    <div class="category-add-row">
+                        <input type="text" id="newCategoryName" name="nombre" class="form-control" placeholder="Ej. Chaquetas, Gorras..." maxlength="80" required>
+                        <button type="submit" class="btn btn-primary" id="btnSaveCategory">
+                            <i class="fa-solid fa-plus"></i> Agregar
+                        </button>
+                    </div>
+                    <small id="categoryFeedback" class="category-feedback"></small>
+                </form>
+
+                <div class="table-container">
+                    <table class="custom-table category-table">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Productos</th>
+                                <th>Estado</th>
+                                <th width="120" class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="categoriesTableBody">
+                            <tr>
+                                <td colspan="4" class="text-center py-4">Cargando categorías...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" id="btnCancelCatModal">Cerrar</button>
+            </div>
         </div>
     </div>
 

@@ -40,9 +40,11 @@ try {
         
         case 'listar':
             $sql = "SELECT p.id_producto, p.nombre, p.descripcion, p.precio, p.stock, 
-                           p.categoria, p.calificacion, p.estado, p.foto_pro,
+                           p.id_categoria, COALESCE(c.nombre, p.categoria) AS categoria,
+                           p.calificacion, p.estado, p.foto_pro,
                            COUNT(v.id_variante) AS total_variantes
                     FROM productos p
+                    LEFT JOIN categorias c ON p.id_categoria = c.id_categoria
                     LEFT JOIN variantes_producto v ON p.id_producto = v.id_producto
                     GROUP BY p.id_producto
                     ORDER BY p.id_producto DESC";
@@ -90,13 +92,50 @@ try {
             $descripcion  = trim($_POST['descripcion'] ?? '');
             $precio       = (int)($_POST['precio'] ?? 0);
             $stock        = (int)($_POST['stock'] ?? 0);
+            $id_categoria = filter_input(INPUT_POST, 'id_categoria', FILTER_VALIDATE_INT);
             $categoria    = trim($_POST['categoria'] ?? '');
             $estado       = $_POST['estado'] ?? 'activo';
             $calificacion = 5.00; // Calificación base inicial predeterminada
 
-            if (empty($nombre) || $precio <= 0) {
-                echo json_encode(['status' => 'error', 'message' => 'Nombre y precio válido son obligatorios']);
+            if (empty($nombre) || $precio <= 0 || (!$id_categoria && $categoria === '')) {
+                echo json_encode(['status' => 'error', 'message' => 'Nombre, precio válido y categoría son obligatorios']);
                 exit;
+            }
+
+            if (mb_strlen($nombre, 'UTF-8') <= 5) {
+                echo json_encode([
+                'status'  => 'error',
+                'message' => 'El nombre del producto debe tener más de 5 caracteres.'
+            ]);
+            exit;
+            }
+
+            if ($precio <= 40) {
+                echo json_encode([
+                'status'  => 'error',
+                'message' => 'El precio debe ser mayor a 40 Bs.'
+            ]);
+            exit;
+            }
+
+            if ($stock < 0) {
+                echo json_encode([
+                'status'  => 'error',
+                'message' => 'El stock no puede ser negativo.'
+            ]);
+            exit;
+            }
+
+            // Si viene id_categoria, obtener su nombre oficial desde categorias
+            if ($id_categoria) {
+                $stmtCat = $pdo->prepare("SELECT nombre FROM categorias WHERE id_categoria = ? LIMIT 1");
+                $stmtCat->execute([$id_categoria]);
+                $catRow = $stmtCat->fetch();
+                if (!$catRow) {
+                    echo json_encode(['status' => 'error', 'message' => 'La categoría seleccionada no existe']);
+                    exit;
+                }
+                $categoria = $catRow['nombre'];
             }
 
             $pdo->beginTransaction();
@@ -109,22 +148,41 @@ try {
                 }
 
                 if ($foto_pro) {
-                    $sqlUpdate = "UPDATE productos SET nombre = ?, descripcion = ?, precio = ?, stock = ?, categoria = ?, estado = ?, foto_pro = ? WHERE id_producto = ?";
-                    $stmt = $pdo->prepare($sqlUpdate);
-                    $stmt->execute([$nombre, $descripcion, $precio, $stock, $categoria, $estado, $foto_pro, $id_producto]);
+                    if ($id_categoria) {
+                        $sqlUpdate = "UPDATE productos SET nombre = ?, descripcion = ?, precio = ?, stock = ?, id_categoria = ?, categoria = ?, estado = ?, foto_pro = ? WHERE id_producto = ?";
+                        $stmt = $pdo->prepare($sqlUpdate);
+                        $stmt->execute([$nombre, $descripcion, $precio, $stock, $id_categoria, $categoria, $estado, $foto_pro, $id_producto]);
+                    } else {
+                        $sqlUpdate = "UPDATE productos SET nombre = ?, descripcion = ?, precio = ?, stock = ?, categoria = ?, estado = ?, foto_pro = ? WHERE id_producto = ?";
+                        $stmt = $pdo->prepare($sqlUpdate);
+                        $stmt->execute([$nombre, $descripcion, $precio, $stock, $categoria, $estado, $foto_pro, $id_producto]);
+                    }
                 } else {
-                    $sqlUpdate = "UPDATE productos SET nombre = ?, descripcion = ?, precio = ?, stock = ?, categoria = ?, estado = ? WHERE id_producto = ?";
-                    $stmt = $pdo->prepare($sqlUpdate);
-                    $stmt->execute([$nombre, $descripcion, $precio, $stock, $categoria, $estado, $id_producto]);
+                    if ($id_categoria) {
+                        $sqlUpdate = "UPDATE productos SET nombre = ?, descripcion = ?, precio = ?, stock = ?, id_categoria = ?, categoria = ?, estado = ? WHERE id_producto = ?";
+                        $stmt = $pdo->prepare($sqlUpdate);
+                        $stmt->execute([$nombre, $descripcion, $precio, $stock, $id_categoria, $categoria, $estado, $id_producto]);
+                    } else {
+                        $sqlUpdate = "UPDATE productos SET nombre = ?, descripcion = ?, precio = ?, stock = ?, categoria = ?, estado = ? WHERE id_producto = ?";
+                        $stmt = $pdo->prepare($sqlUpdate);
+                        $stmt->execute([$nombre, $descripcion, $precio, $stock, $categoria, $estado, $id_producto]);
+                    }
                 }
             } else {
                 // Modo Inserción
                 $foto_pro = guardarImagen($_FILES['foto_pro'] ?? null, $uploadDir) ?? 'uploads/productos/default.webp';
 
-                $sqlInsert = "INSERT INTO productos (nombre, descripcion, precio, stock, categoria, calificacion, estado, foto_pro) 
-                              VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-                $stmt = $pdo->prepare($sqlInsert);
-                $stmt->execute([$nombre, $descripcion, $precio, $stock, $categoria, $calificacion, $estado, $foto_pro]);
+                if ($id_categoria) {
+                    $sqlInsert = "INSERT INTO productos (nombre, descripcion, precio, stock, id_categoria, categoria, calificacion, estado, foto_pro) 
+                                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                    $stmt = $pdo->prepare($sqlInsert);
+                    $stmt->execute([$nombre, $descripcion, $precio, $stock, $id_categoria, $categoria, $calificacion, $estado, $foto_pro]);
+                } else {
+                    $sqlInsert = "INSERT INTO productos (nombre, descripcion, precio, stock, categoria, calificacion, estado, foto_pro) 
+                                  VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+                    $stmt = $pdo->prepare($sqlInsert);
+                    $stmt->execute([$nombre, $descripcion, $precio, $stock, $categoria, $calificacion, $estado, $foto_pro]);
+                }
                 $id_producto = (int)$pdo->lastInsertId();
             }
 
@@ -186,12 +244,20 @@ try {
                 }
 
                 // 2. Guardar o actualizar cada combinación (talla, color) 
+                $tallasPermitidas = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'];
+
                 foreach ($tallas as $index => $talla) {
-                    $tallaVal = trim($talla);
+                    $tallaVal = strtoupper(trim($talla));
                     $colorVal = trim($colores[$index] ?? '');
                     $colorKey = strtolower($colorVal);
 
                     if (empty($tallaVal)) continue;
+
+                    if (!in_array($tallaVal, $tallasPermitidas, true)) {
+                        $pdo->rollBack();
+                        echo json_encode(['status' => 'error', 'message' => 'Talla no válida seleccionada.']);
+                        exit;
+                    }
 
                     $foto1_pro = $fotosPorColor[$colorKey]['foto1'] ?? 'default.jpg';
                     $foto2_pro = $fotosPorColor[$colorKey]['foto2'] ?? 'default.jpg';

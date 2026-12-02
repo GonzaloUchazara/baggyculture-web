@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const filterEstado = document.getElementById('filterEstado');
     const filterCategoria = document.getElementById('filterCategoria');
     
-    // Modal y Formulario
+    // Modal y Formulario de Producto
     const productModal = document.getElementById('productModal');
     const btnOpenModal = document.getElementById('btnOpenModal');
     const btnCloseModal = document.getElementById('btnCloseModal');
@@ -14,11 +14,196 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalTitle = document.getElementById('modalTitle');
     const btnAddVariant = document.getElementById('btnAddVariant');
     const variantsContainer = document.getElementById('variantsContainer');
+    const categorySelect = document.getElementById('id_categoria');
+
+    // Modal y Formulario de Categorías
+    const categoryModal = document.getElementById('categoryModal');
+    const btnOpenCatModal = document.getElementById('btnOpenCatModal');
+    const btnQuickAddCat = document.getElementById('btnQuickAddCat');
+    const btnCloseCatModal = document.getElementById('btnCloseCatModal');
+    const btnCancelCatModal = document.getElementById('btnCancelCatModal');
+    const categoryForm = document.getElementById('categoryForm');
+    const newCategoryName = document.getElementById('newCategoryName');
+    const categoriesTableBody = document.getElementById('categoriesTableBody');
+    const categoryFeedback = document.getElementById('categoryFeedback');
 
     let productosData = [];
+    let categoriasData = [];
+    let seleccionRapidaCategoria = false;
 
-    
     const API_URL = '../../controllers/productos-controler.php';
+    const CATEGORIES_API_URL = '../../controllers/categorias-controller.php';
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text ?? '';
+        return div.innerHTML;
+    }
+
+    function mostrarFeedbackCategoria(mensaje, tipo = '') {
+        if (!categoryFeedback) return;
+        categoryFeedback.textContent = mensaje;
+        categoryFeedback.className = 'category-feedback' + (tipo ? ` is-${tipo}` : '');
+    }
+
+    async function cargarCategorias() {
+        try {
+            const response = await fetch(`${CATEGORIES_API_URL}?action=listar`);
+            const result = await response.json();
+
+            if (result.status === 'success') {
+                categoriasData = result.data || [];
+                poblarSelectsCategorias();
+                renderizarTablaCategorias();
+            } else if (categoriesTableBody) {
+                categoriesTableBody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-danger">${escapeHtml(result.message)}</td></tr>`;
+            }
+        } catch (error) {
+            console.error('Error al cargar categorías:', error);
+            if (categoriesTableBody) {
+                categoriesTableBody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-danger">Error al conectar con el servidor</td></tr>`;
+            }
+        }
+    }
+
+    function poblarSelectsCategorias() {
+        const activas = categoriasData.filter(c => c.estado === 'activo');
+
+        if (filterCategoria) {
+            const filtroActual = filterCategoria.value;
+            filterCategoria.innerHTML = '<option value="">Todas las categorías</option>';
+            activas.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = String(cat.id_categoria);
+                opt.textContent = cat.nombre;
+                filterCategoria.appendChild(opt);
+            });
+            if ([...filterCategoria.options].some(o => o.value === filtroActual)) {
+                filterCategoria.value = filtroActual;
+            }
+        }
+
+        if (categorySelect) {
+            const valorActual = categorySelect.value;
+            categorySelect.innerHTML = '<option value="">Selecciona una categoría</option>';
+            activas.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = String(cat.id_categoria);
+                opt.textContent = cat.nombre;
+                categorySelect.appendChild(opt);
+            });
+            if (valorActual && [...categorySelect.options].some(o => o.value === valorActual)) {
+                categorySelect.value = valorActual;
+            }
+        }
+    }
+
+    function renderizarTablaCategorias() {
+        if (!categoriesTableBody) return;
+
+        if (!categoriasData.length) {
+            categoriesTableBody.innerHTML = `<tr><td colspan="4" class="text-center py-4">No hay categorías registradas</td></tr>`;
+            return;
+        }
+
+        categoriesTableBody.innerHTML = '';
+
+        categoriasData.forEach(cat => {
+            const tr = document.createElement('tr');
+            const badgeClass = cat.estado === 'activo' ? 'badge badge-activo' : 'badge badge-inactivo';
+            const toggleIconClass = cat.estado === 'activo' ? 'fa-toggle-on toggle-active' : 'fa-toggle-off toggle-inactive';
+            const toggleTooltip = cat.estado === 'activo' ? 'Desactivar categoría' : 'Activar categoría';
+
+            tr.innerHTML = `
+                <td><strong>${escapeHtml(cat.nombre)}</strong></td>
+                <td>${cat.total_productos ?? 0}</td>
+                <td><span class="${badgeClass}">${escapeHtml(cat.estado)}</span></td>
+                <td class="text-center">
+                    <button type="button" class="btn-action btn-edit-cat" title="Renombrar" data-id="${cat.id_categoria}" data-nombre="${escapeHtml(cat.nombre)}">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </button>
+                    <button type="button" class="btn-action btn-toggle-cat" title="${toggleTooltip}" data-id="${cat.id_categoria}" data-estado="${cat.estado}">
+                        <i class="fa-solid ${toggleIconClass}"></i>
+                    </button>
+                </td>
+            `;
+
+            categoriesTableBody.appendChild(tr);
+        });
+
+        asignarEventosCategorias();
+    }
+
+    function asignarEventosCategorias() {
+        document.querySelectorAll('.btn-edit-cat').forEach(btn => {
+            btn.onclick = async () => {
+                const id = btn.dataset.id;
+                const nombreActual = btn.dataset.nombre || '';
+                const nuevoNombre = prompt('Nuevo nombre para la categoría:', nombreActual);
+                if (nuevoNombre === null) return;
+
+                const limpio = nuevoNombre.trim();
+                if (!limpio || limpio === nombreActual) return;
+
+                const formData = new FormData();
+                formData.append('action', 'editar');
+                formData.append('id_categoria', id);
+                formData.append('nombre', limpio);
+
+                try {
+                    const res = await fetch(CATEGORIES_API_URL, { method: 'POST', body: formData });
+                    const result = await res.json();
+                    if (result.status === 'success') {
+                        mostrarFeedbackCategoria(result.message, 'success');
+                        await cargarCategorias();
+                        await cargarProductos();
+                    } else {
+                        mostrarFeedbackCategoria(result.message || 'No se pudo renombrar', 'error');
+                    }
+                } catch (e) {
+                    mostrarFeedbackCategoria('Error de conexión con el servidor', 'error');
+                }
+            };
+        });
+
+        document.querySelectorAll('.btn-toggle-cat').forEach(btn => {
+            btn.onclick = async () => {
+                const formData = new FormData();
+                formData.append('action', 'toggle_estado');
+                formData.append('id_categoria', btn.dataset.id);
+                formData.append('estado', btn.dataset.estado);
+
+                try {
+                    const res = await fetch(CATEGORIES_API_URL, { method: 'POST', body: formData });
+                    const result = await res.json();
+                    if (result.status === 'success') {
+                        mostrarFeedbackCategoria(result.message, 'success');
+                        await cargarCategorias();
+                    } else {
+                        mostrarFeedbackCategoria(result.message || 'No se pudo cambiar el estado', 'error');
+                    }
+                } catch (e) {
+                    mostrarFeedbackCategoria('Error de conexión con el servidor', 'error');
+                }
+            };
+        });
+    }
+
+    function abrirModalCategorias(desdeProducto = false) {
+        seleccionRapidaCategoria = desdeProducto;
+        if (categoryForm) categoryForm.reset();
+        mostrarFeedbackCategoria('');
+        cargarCategorias();
+        if (categoryModal) {
+            categoryModal.classList.add('open');
+            if (newCategoryName) setTimeout(() => newCategoryName.focus(), 50);
+        }
+    }
+
+    function cerrarModalCategorias() {
+        seleccionRapidaCategoria = false;
+        if (categoryModal) categoryModal.classList.remove('open');
+    }
 
     function getRutaImagen(foto) {
         if (!foto) return '../../public/uploads/default.jpg';
@@ -211,7 +396,18 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('descripcion').value = data.descripcion;
         document.getElementById('precio').value = data.precio;
         document.getElementById('stock').value = data.stock;
-        document.getElementById('categoria').value = data.categoria;
+
+        if (categorySelect) {
+            const catId = data.id_categoria ? String(data.id_categoria) : '';
+            if (catId && ![...categorySelect.options].some(o => o.value === catId)) {
+                const opt = document.createElement('option');
+                opt.value = catId;
+                opt.textContent = data.categoria ? `${data.categoria} (inactiva)` : `Categoría #${catId}`;
+                categorySelect.appendChild(opt);
+            }
+            categorySelect.value = catId;
+        }
+
         document.getElementById('estado').value = data.estado;
         
         modalTitle.textContent = `Editar Producto #${data.id_producto}`;
@@ -289,17 +485,37 @@ document.addEventListener('DOMContentLoaded', () => {
         const div = document.createElement('div');
         div.className = 'variant-row-item';
 
-        const tallaVal = variante ? variante.talla : '';
+        const tallaVal = variante ? (variante.talla || '').trim().toUpperCase() : '';
         const colorVal = variante ? (variante.color || '') : '';
+
+        const tallasPermitidas = [
+            { value: 'XXS', label: 'XXS (Extra Extra Small)' },
+            { value: 'XS',  label: 'XS (Extra Small)' },
+            { value: 'S',   label: 'S (Small)' },
+            { value: 'M',   label: 'M (Medium)' },
+            { value: 'L',   label: 'L (Large)' },
+            { value: 'XL',  label: 'XL (Extra Large)' },
+            { value: 'XXL', label: 'XXL / 2XL' },
+            { value: '3XL', label: '3XL' },
+            { value: '4XL', label: '4XL' }
+        ];
+
+        const opcionesTalla = tallasPermitidas.map(t => {
+            const selected = (tallaVal === t.value || (tallaVal === '2XL' && t.value === 'XXL')) ? 'selected' : '';
+            return `<option value="${t.value}" ${selected}>${t.label}</option>`;
+        }).join('');
 
         div.innerHTML = `
             <div class="variant-col">
                 <label class="field-label-sm">Talla *</label>
-                <input type="text" name="tallas[]" class="form-control var-talla" placeholder="Ej. S, M, L..." value="${tallaVal}" required>
+                <select name="tallas[]" class="form-select var-talla" required>
+                    <option value="">Selecciona talla</option>
+                    ${opcionesTalla}
+                </select>
             </div>
             <div class="variant-col">
                 <label class="field-label-sm">Color *</label>
-                <input type="text" name="colores[]" class="form-control var-color" placeholder="Ej. Negro, Azul..." value="${colorVal}" required>
+                <input type="text" name="colores[]" class="form-control var-color" placeholder="Ej. Negro, Azul..." value="${escapeHtml(colorVal)}" required>
             </div>
             <div class="variant-col var-col-foto1">
                 <label class="field-label-sm">Adelante (foto_pro1)</label>
@@ -339,7 +555,16 @@ document.addEventListener('DOMContentLoaded', () => {
    
     productForm.onsubmit = async (e) => {
         e.preventDefault();
-
+        const nombre = document.getElementById('nombre').value.trim();
+        const precio = Number(document.getElementById('precio').value);
+        if (nombre.length <= 5) {
+    alert('El nombre del producto debe tener más de 5 caracteres.');
+    return;
+}
+if (isNaN(precio) || precio <= 40) {
+    alert('El precio debe ser mayor a 40 Bs.');
+    return;
+}
         const formData = new FormData(productForm);
         formData.append('action', 'guardar');
 
@@ -366,28 +591,70 @@ document.addEventListener('DOMContentLoaded', () => {
     function aplicarFiltros() {
         const query = searchInput.value.toLowerCase().trim();
         const est = filterEstado.value;
-        const cat = filterCategoria.value.toLowerCase();
+        const cat = filterCategoria.value;
 
         const filtrados = productosData.filter(p => {
-            const matchNombre = p.nombre.toLowerCase().includes(query) || p.categoria.toLowerCase().includes(query);
+            const nombreStr = (p.nombre || '').toLowerCase();
+            const catStr = (p.categoria || '').toLowerCase();
+            const matchNombre = nombreStr.includes(query) || catStr.includes(query);
             const matchEstado = est === '' || p.estado === est;
-            const matchCat = cat === '' || p.categoria.toLowerCase() === cat;
+            const matchCat = cat === '' || String(p.id_categoria) === cat;
             return matchNombre && matchEstado && matchCat;
         });
 
         renderizarTabla(filtrados);
     }
 
-   
+    if (categoryForm) {
+        categoryForm.onsubmit = async (e) => {
+            e.preventDefault();
+            const nombre = newCategoryName ? newCategoryName.value.trim() : '';
+            if (!nombre) return;
+
+            const formData = new FormData();
+            formData.append('action', 'agregar');
+            formData.append('nombre', nombre);
+
+            try {
+                const res = await fetch(CATEGORIES_API_URL, {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await res.json();
+
+                if (result.status === 'success') {
+                    categoryForm.reset();
+                    mostrarFeedbackCategoria(result.message, 'success');
+                    await cargarCategorias();
+
+                    if (seleccionRapidaCategoria && categorySelect && result.id_categoria) {
+                        categorySelect.value = String(result.id_categoria);
+                        cerrarModalCategorias();
+                    }
+                } else {
+                    mostrarFeedbackCategoria(result.message || 'No se pudo agregar la categoría', 'error');
+                }
+            } catch (error) {
+                console.error('Error al guardar categoría:', error);
+                mostrarFeedbackCategoria('Error de conexión con el servidor.', 'error');
+            }
+        };
+    }
+
     btnOpenModal.onclick = abrirModalCreacion;
     btnCloseModal.onclick = cerrarModal;
     btnCancelModal.onclick = cerrarModal;
     btnAddVariant.onclick = () => agregarFilaVariante();
 
+    if (btnOpenCatModal) btnOpenCatModal.onclick = () => abrirModalCategorias(false);
+    if (btnQuickAddCat) btnQuickAddCat.onclick = () => abrirModalCategorias(true);
+    if (btnCloseCatModal) btnCloseCatModal.onclick = cerrarModalCategorias;
+    if (btnCancelCatModal) btnCancelCatModal.onclick = cerrarModalCategorias;
+
     searchInput.addEventListener('input', aplicarFiltros);
     filterEstado.addEventListener('change', aplicarFiltros);
     filterCategoria.addEventListener('change', aplicarFiltros);
 
-    
+    cargarCategorias();
     cargarProductos();
 });

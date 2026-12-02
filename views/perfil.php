@@ -70,13 +70,15 @@ $ruta_avatar      = "../public/uploads/perfil/" . htmlspecialchars($nombre_foto)
             </div>
 
             <nav class="perfil-nav">
-                <a href="#datos" class="nav-item active">Datos de la Cuenta</a>
+                <a href="#datos" class="nav-item active" data-tab="datos">Datos de la Cuenta</a>
+                <a href="#pedidos" class="nav-item" data-tab="pedidos">Mis Pedidos</a>
                 <a href="../views/subastas.php" class="nav-item">Subastas</a>
                 <a href="../controllers/controlador.php?accion=logout" class="nav-item logout">Cerrar Sesión</a>
             </nav>
         </aside>
 
-        <section class="perfil-content" id="datos">
+        <section class="perfil-content" >
+            <div id="tab-datos">
             <h2>Configuración del Perfil</h2>
             <p class="subtitle">Gestiona tu imagen y datos personales.</p>
 
@@ -139,10 +141,53 @@ $ruta_avatar      = "../public/uploads/perfil/" . htmlspecialchars($nombre_foto)
                     </form>
                 </div>
             </div>
+</div>
+
+
+            <div id="tab-pedidos" style="display: none;">
+                <h2>Mis Pedidos</h2>
+                <p class="subtitle">Consulta el estado de tus compras y califica los productos entregados.</p>
+                <div id="listaMisPedidos" class="pedidos-lista">
+                    <p class="pedidos-vacio">Cargando tus pedidos...</p>
+                </div>
+            </div>
+
+
         </section>
     </main>
 
+
+
+
+        <div id="modalResena" class="modal-resena-overlay" style="display: none;">
+        <div class="modal-resena-card">
+            <h3 id="modalResenaTitulo">Calificar producto</h3>
+            <p class="modal-resena-sub">Tu opinión ayuda a otros compradores de Baggy Culture.</p>
+            <form id="formResena">
+                <input type="hidden" name="id_pedido" id="resenaIdPedido">
+                <input type="hidden" name="id_producto" id="resenaIdProducto">
+                <input type="hidden" name="puntuacion" id="resenaPuntuacion" value="5">
+                <div class="star-selector" id="starSelector" aria-label="Calificación de 1 a 5 estrellas">
+                    <button type="button" class="star-btn active" data-value="1">★</button>
+                    <button type="button" class="star-btn active" data-value="2">★</button>
+                    <button type="button" class="star-btn active" data-value="3">★</button>
+                    <button type="button" class="star-btn active" data-value="4">★</button>
+                    <button type="button" class="star-btn active" data-value="5">★</button>
+                </div>
+                <label for="resenaComentario" class="modal-label">Comentario (opcional, máx. 500 caracteres)</label>
+                <textarea name="comentario" id="resenaComentario" rows="4" maxlength="500" class="input-control modal-textarea" placeholder="¿Qué tal te pareció la tela, la talla o el diseño?"></textarea>
+                <div id="resenaFeedback" class="resena-feedback" style="display: none;"></div>
+                <div class="modal-actions">
+                    <button type="button" id="btnCerrarModalResena" class="btn-cancel">Cancelar</button>
+                    <button type="submit" id="btnEnviarResena" class="btn-primary">Enviar Calificación</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../assets/js/mis_pedidos.js"></script>
     <script src="../assets/js/foto_perfil.js"></script>
+
     <script>
     document.addEventListener('DOMContentLoaded', function () {
         const btnEditar   = document.getElementById('btnEditar');
@@ -160,13 +205,13 @@ $ruta_avatar      = "../public/uploads/perfil/" . htmlspecialchars($nombre_foto)
             document.getElementById('password_actual')
         ].filter(Boolean);
 
-        // Guardar valores iniciales para restaurar al cancelar
+        
         const initialValues = {};
         editableInputs.forEach(input => {
             initialValues[input.id] = input.value;
         });
 
-        // Al hacer clic en Editar
+     
         btnEditar.addEventListener('click', function () {
             editableInputs.forEach(input => {
                 input.disabled = false;
@@ -184,7 +229,6 @@ $ruta_avatar      = "../public/uploads/perfil/" . htmlspecialchars($nombre_foto)
             }
         });
 
-        // Al hacer clic en Cancelar
         btnCancelar.addEventListener('click', function () {
             editableInputs.forEach(input => {
                 input.value = initialValues[input.id] || '';

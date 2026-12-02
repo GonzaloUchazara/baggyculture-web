@@ -25,21 +25,41 @@ DELIMITER $$
 --
 -- Procedimientos
 --
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_agregar_categoria` (IN `p_nombre` VARCHAR(80))   BEGIN
+    INSERT INTO `categorias` (`nombre`)
+    VALUES (TRIM(p_nombre));
+    SELECT LAST_INSERT_ID() AS `id_categoria`;
+END$$
+
 CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_eliminar_producto` (IN `p_id` INT)   BEGIN
     DELETE FROM productos WHERE id_producto = p_id;
 END$$
 
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_obtener_categorias_activas` ()   BEGIN
+    SELECT `id_categoria`, `nombre`, `estado`, `creado_en`
+      FROM `categorias`
+     WHERE `estado` = 'activo'
+     ORDER BY `nombre` ASC;
+END$$
+
 CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_obtener_productos_activos` ()   BEGIN
-    SELECT * FROM productos WHERE estado = 'activo' ORDER BY nombre ASC;
+    SELECT p.*, c.nombre AS categoria_nombre
+      FROM `productos` p
+      LEFT JOIN `categorias` c ON p.id_categoria = c.id_categoria
+     WHERE p.estado = 'activo'
+     ORDER BY p.nombre ASC;
 END$$
 
 CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_obtener_subastas_activas` ()   BEGIN
-    SELECT s.*, p.nombre, p.descripcion, p.precio AS precio_original, p.foto_pro, p.foto_pro AS foto,
+    SELECT s.*, p.nombre, p.descripcion, p.precio AS precio_original,
+           p.id_categoria, COALESCE(c.nombre, p.categoria) AS categoria_nombre,
+           p.foto_pro, p.foto_pro AS foto,
            (SELECT COUNT(*) FROM pujas pu WHERE pu.id_subasta = s.id_subasta) AS total_pujas
-    FROM subastas s
-    INNER JOIN productos p ON s.id_producto = p.id_producto
-    WHERE s.estado = 'activa' AND s.fecha_fin > NOW()
-    ORDER BY s.fecha_fin ASC;
+      FROM `subastas` s
+      INNER JOIN `productos` p ON s.id_producto = p.id_producto
+      LEFT JOIN `categorias` c ON p.id_categoria = c.id_categoria
+     WHERE s.estado = 'activa' AND s.fecha_fin > NOW()
+     ORDER BY s.fecha_fin ASC;
 END$$
 
 DELIMITER ;
@@ -182,6 +202,96 @@ CREATE TABLE `carritos` (
 INSERT INTO `carritos` (`id_carrito`, `id_usuario`, `fecha_creacion`, `fecha_actualizacion`) VALUES
 (2, 6, '2026-11-19 02:45:10', '2026-11-19 02:45:10'),
 (3, 8, '2026-11-23 12:23:24', '2026-11-23 12:23:24');
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `categorias`
+--
+
+CREATE TABLE `categorias` (
+  `id_categoria` int(11) NOT NULL,
+  `nombre` varchar(80) NOT NULL,
+  `estado` enum('activo','inactivo') NOT NULL DEFAULT 'activo',
+  `creado_en` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Volcado de datos para la tabla `categorias`
+--
+
+INSERT INTO `categorias` (`id_categoria`, `nombre`, `estado`, `creado_en`) VALUES
+(1, 'Poleras', 'activo', '2026-12-01 21:15:40'),
+(2, 'Pantalones', 'activo', '2026-12-01 21:15:40'),
+(3, 'Hoodies', 'activo', '2026-12-01 21:15:40'),
+(4, 'Accesorios', 'activo', '2026-12-01 21:15:40'),
+(5, 'Baggy', 'activo', '2026-12-01 21:15:40'),
+(6, 'baggy la ropa', 'activo', '2026-12-01 21:15:40');
+
+--
+-- Disparadores `categorias`
+--
+DELIMITER $$
+CREATE TRIGGER `delete_categoria` AFTER DELETE ON `categorias` FOR EACH ROW BEGIN
+    INSERT INTO `auditoria` (
+        `nombre_tabla`, `operacion`, `fecha_operacion`, `usuario_bd`, `clave_registro`, `momento`, `datos_anteriores`, `datos_nuevos`
+    ) VALUES (
+        'categorias', 'DELETE', NOW(), USER(), OLD.id_categoria, 'AFTER',
+        JSON_OBJECT(
+            'id_categoria', OLD.id_categoria,
+            'nombre', OLD.nombre,
+            'estado', OLD.estado,
+            'creado_en', OLD.creado_en
+        ),
+        NULL
+    );
+END
+$$
+DELIMITER ;
+DELIMITER $$
+CREATE TRIGGER `insert_categoria` AFTER INSERT ON `categorias` FOR EACH ROW BEGIN
+    INSERT INTO `auditoria` (
+        `nombre_tabla`, `operacion`, `fecha_operacion`, `usuario_bd`, `clave_registro`, `momento`, `datos_anteriores`, `datos_nuevos`
+    ) VALUES (
+        'categorias', 'INSERT', NOW(), USER(), NEW.id_categoria, 'AFTER', NULL,
+        JSON_OBJECT(
+            'id_categoria', NEW.id_categoria,
+            'nombre', NEW.nombre,
+            'estado', NEW.estado,
+            'creado_en', NEW.creado_en
+        )
+    );
+END
+$$
+DELIMITER ;
+DELIMITER $$
+CREATE TRIGGER `update_categoria` AFTER UPDATE ON `categorias` FOR EACH ROW BEGIN
+    INSERT INTO `auditoria` (
+        `nombre_tabla`, `operacion`, `fecha_operacion`, `usuario_bd`, `clave_registro`, `momento`, `datos_anteriores`, `datos_nuevos`
+    ) VALUES (
+        'categorias', 'UPDATE', NOW(), USER(), NEW.id_categoria, 'AFTER',
+        JSON_OBJECT(
+            'id_categoria', OLD.id_categoria,
+            'nombre', OLD.nombre,
+            'estado', OLD.estado,
+            'creado_en', OLD.creado_en
+        ),
+        JSON_OBJECT(
+            'id_categoria', NEW.id_categoria,
+            'nombre', NEW.nombre,
+            'estado', NEW.estado,
+            'creado_en', NEW.creado_en
+        )
+    );
+
+    IF NEW.nombre <> OLD.nombre THEN
+        UPDATE `productos`
+           SET `categoria` = NEW.nombre
+         WHERE `id_categoria` = NEW.id_categoria;
+    END IF;
+END
+$$
+DELIMITER ;
 
 -- --------------------------------------------------------
 
@@ -391,7 +501,8 @@ CREATE TABLE `productos` (
   `descripcion` text NOT NULL,
   `precio` int(250) NOT NULL,
   `stock` int(11) NOT NULL,
-  `categoria` varchar(255) NOT NULL,
+  `id_categoria` int(11) NOT NULL DEFAULT 0,
+  `categoria` varchar(255) NOT NULL DEFAULT '',
   `calificacion` decimal(3,2) NOT NULL,
   `estado` enum('activo','desactivado','agotado') NOT NULL DEFAULT 'activo',
   `foto_pro` varchar(250) NOT NULL
@@ -401,43 +512,30 @@ CREATE TABLE `productos` (
 -- Volcado de datos para la tabla `productos`
 --
 
-INSERT INTO `productos` (`id_producto`, `nombre`, `descripcion`, `precio`, `stock`, `categoria`, `calificacion`, `estado`, `foto_pro`) VALUES
-(2, 'prueba2', 'ropa de prueba de muestra pe prueba de cambios editar crud', 67, 8, 'baggy la ropa', 4.00, 'activo', 'prueba2.jpg'),
-(8, 'Hoodie Street Classic', 'Polerón oversize de algodón friso premium', 180, 15, 'hoodies', 5.00, 'activo', 'prueba3.jpg'),
-(9, 'tenis', 'tenis rojo', 123, 10, 'accesorios', 4.50, 'activo', 'default.jpg'),
-(10, 'producto prueba', 'de tela', 200, 24, 'hoodies', 5.00, 'activo', 'prod_6afef4372f0017.45073073.jpg'),
-(11, 'prenda de prueba', 'tela de seda', 300, 15, 'hoodies', 5.00, 'activo', 'prod_6afef4d88d66b8.34118961.jpg'),
-(12, 'baggy pant', 'negros', 200, 5, 'baggy', 5.00, 'activo', 'prod_6b0439baa02552.70927532.jpg');
+INSERT INTO `productos` (`id_producto`, `nombre`, `descripcion`, `precio`, `stock`, `id_categoria`, `categoria`, `calificacion`, `estado`, `foto_pro`) VALUES
+(2, 'prueba2', 'ropa de prueba de muestra pe prueba de cambios editar crud', 67, 8, 6, 'baggy la ropa', 4.00, 'activo', 'prueba2.jpg'),
+(8, 'Hoodie Street Classic', 'Polerón oversize de algodón friso premium', 180, 15, 3, 'hoodies', 5.00, 'activo', 'prueba3.jpg'),
+(9, 'tenis', 'tenis rojo', 123, 10, 4, 'accesorios', 4.50, 'activo', 'default.jpg'),
+(10, 'producto prueba', 'de tela', 200, 24, 3, 'hoodies', 5.00, 'activo', 'prod_6afef4372f0017.45073073.jpg'),
+(11, 'prenda de prueba', 'tela de seda', 300, 15, 3, 'hoodies', 5.00, 'activo', 'prod_6afef4d88d66b8.34118961.jpg'),
+(12, 'baggy pant', 'negros', 200, 5, 5, 'baggy', 5.00, 'activo', 'prod_6b0439baa02552.70927532.jpg');
 
 --
 -- Disparadores `productos`
 --
 DELIMITER $$
-CREATE TRIGGER `insert_producto` AFTER INSERT ON `productos` FOR EACH ROW BEGIN 
-    INSERT INTO auditoria (
-        nombre_tabla,
-        operacion,
-        fecha_operacion,
-        usuario_bd,
-        clave_registro,
-        momento,
-        datos_anteriores,
-        datos_nuevos
-    )
-    VALUES (
-        'productos',
-        'INSERT',
-        NOW(),
-        USER(),
-        NEW.id_producto, 
-        'AFTER',
-        NULL,
+CREATE TRIGGER `insert_producto` AFTER INSERT ON `productos` FOR EACH ROW BEGIN
+    INSERT INTO `auditoria` (
+        `nombre_tabla`, `operacion`, `fecha_operacion`, `usuario_bd`, `clave_registro`, `momento`, `datos_anteriores`, `datos_nuevos`
+    ) VALUES (
+        'productos', 'INSERT', NOW(), USER(), NEW.id_producto, 'AFTER', NULL,
         JSON_OBJECT(
             'id_producto', NEW.id_producto,
             'nombre', NEW.nombre,
             'descripcion', NEW.descripcion,
             'precio', NEW.precio,
             'stock', NEW.stock,
+            'id_categoria', NEW.id_categoria,
             'categoria', NEW.categoria,
             'calificacion', NEW.calificacion,
             'estado', NEW.estado,
@@ -448,67 +546,115 @@ END
 $$
 DELIMITER ;
 DELIMITER $$
-CREATE TRIGGER `productos_delete` BEFORE DELETE ON `productos` FOR EACH ROW BEGIN 
-    INSERT INTO auditoria (
-        nombre_tabla,
-        operacion,
-        fecha_operacion,
-        usuario_bd,
-        clave_registro,
-        momento,
-        datos_anteriores,
-        datos_nuevos
-    )
-    VALUES (
-        'productos',
-        'DELETE',
-        NOW(),
-        USER(),
-        OLD.id_producto,
-        'BEFORE',
+CREATE TRIGGER `productos_delete` BEFORE DELETE ON `productos` FOR EACH ROW BEGIN
+    INSERT INTO `auditoria` (
+        `nombre_tabla`, `operacion`, `fecha_operacion`, `usuario_bd`, `clave_registro`, `momento`, `datos_anteriores`, `datos_nuevos`
+    ) VALUES (
+        'productos', 'DELETE', NOW(), USER(), OLD.id_producto, 'BEFORE',
         JSON_OBJECT(
             'id_producto', OLD.id_producto,
             'nombre', OLD.nombre,
             'descripcion', OLD.descripcion,
             'precio', OLD.precio,
             'stock', OLD.stock,
+            'id_categoria', OLD.id_categoria,
             'categoria', OLD.categoria,
             'calificacion', OLD.calificacion,
             'estado', OLD.estado,
             'foto_pro', OLD.foto_pro
         ),
-        NULL 
+        NULL
     );
 END
 $$
 DELIMITER ;
 DELIMITER $$
-CREATE TRIGGER `update_producto` AFTER UPDATE ON `productos` FOR EACH ROW BEGIN 
-    INSERT INTO auditoria (
-        nombre_tabla,
-        operacion,
-        fecha_operacion,
-        usuario_bd,
-        clave_registro,
-        momento,
-        datos_anteriores,
-        datos_nuevos
-    )
-    VALUES (
-        'productos',
-        'UPDATE',
-        NOW(),
-        USER(),
-        NEW.id_producto, 
-        'AFTER',
-          JSON_OBJECT(
+CREATE TRIGGER `productos_sync_categoria_insert` BEFORE INSERT ON `productos` FOR EACH ROW BEGIN
+    DECLARE v_id INT DEFAULT NULL;
+    DECLARE v_nombre VARCHAR(80) DEFAULT NULL;
+
+    IF (NEW.id_categoria IS NULL OR NEW.id_categoria = 0) AND TRIM(COALESCE(NEW.categoria, '')) <> '' THEN
+        SELECT `id_categoria`, `nombre`
+          INTO v_id, v_nombre
+          FROM `categorias`
+         WHERE LOWER(`nombre`) = LOWER(TRIM(NEW.categoria))
+         LIMIT 1;
+
+        IF v_id IS NULL THEN
+            INSERT INTO `categorias` (`nombre`) VALUES (TRIM(NEW.categoria));
+            SET v_id = LAST_INSERT_ID();
+            SET v_nombre = TRIM(NEW.categoria);
+        END IF;
+
+        SET NEW.id_categoria = v_id;
+        SET NEW.categoria = v_nombre;
+    ELSEIF NEW.id_categoria > 0 AND TRIM(COALESCE(NEW.categoria, '')) = '' THEN
+        SELECT `nombre`
+          INTO v_nombre
+          FROM `categorias`
+         WHERE `id_categoria` = NEW.id_categoria
+         LIMIT 1;
+
+        IF v_nombre IS NOT NULL THEN
+            SET NEW.categoria = v_nombre;
+        END IF;
+    END IF;
+END
+$$
+DELIMITER ;
+DELIMITER $$
+CREATE TRIGGER `productos_sync_categoria_update` BEFORE UPDATE ON `productos` FOR EACH ROW BEGIN
+    DECLARE v_id INT DEFAULT NULL;
+    DECLARE v_nombre VARCHAR(80) DEFAULT NULL;
+
+    IF NEW.id_categoria = OLD.id_categoria
+       AND LOWER(TRIM(COALESCE(NEW.categoria, ''))) <> LOWER(TRIM(COALESCE(OLD.categoria, '')))
+       AND TRIM(COALESCE(NEW.categoria, '')) <> '' THEN
+
+        SELECT `id_categoria`, `nombre`
+          INTO v_id, v_nombre
+          FROM `categorias`
+         WHERE LOWER(`nombre`) = LOWER(TRIM(NEW.categoria))
+         LIMIT 1;
+
+        IF v_id IS NULL THEN
+            INSERT INTO `categorias` (`nombre`) VALUES (TRIM(NEW.categoria));
+            SET v_id = LAST_INSERT_ID();
+            SET v_nombre = TRIM(NEW.categoria);
+        END IF;
+
+        SET NEW.id_categoria = v_id;
+        SET NEW.categoria = v_nombre;
+    ELSEIF NEW.id_categoria <> OLD.id_categoria
+           AND TRIM(COALESCE(NEW.categoria, '')) = TRIM(COALESCE(OLD.categoria, '')) THEN
+        SELECT `nombre`
+          INTO v_nombre
+          FROM `categorias`
+         WHERE `id_categoria` = NEW.id_categoria
+         LIMIT 1;
+
+        IF v_nombre IS NOT NULL THEN
+            SET NEW.categoria = v_nombre;
+        END IF;
+    END IF;
+END
+$$
+DELIMITER ;
+DELIMITER $$
+CREATE TRIGGER `update_producto` AFTER UPDATE ON `productos` FOR EACH ROW BEGIN
+    INSERT INTO `auditoria` (
+        `nombre_tabla`, `operacion`, `fecha_operacion`, `usuario_bd`, `clave_registro`, `momento`, `datos_anteriores`, `datos_nuevos`
+    ) VALUES (
+        'productos', 'UPDATE', NOW(), USER(), NEW.id_producto, 'AFTER',
+        JSON_OBJECT(
             'id_producto', OLD.id_producto,
             'nombre', OLD.nombre,
             'descripcion', OLD.descripcion,
             'precio', OLD.precio,
             'stock', OLD.stock,
-            'categoria',OLD.categoria,
-            'calificacion',OLD.calificacion,
+            'id_categoria', OLD.id_categoria,
+            'categoria', OLD.categoria,
+            'calificacion', OLD.calificacion,
             'estado', OLD.estado,
             'foto_pro', OLD.foto_pro
         ),
@@ -518,6 +664,7 @@ CREATE TRIGGER `update_producto` AFTER UPDATE ON `productos` FOR EACH ROW BEGIN
             'descripcion', NEW.descripcion,
             'precio', NEW.precio,
             'stock', NEW.stock,
+            'id_categoria', NEW.id_categoria,
             'categoria', NEW.categoria,
             'calificacion', NEW.calificacion,
             'estado', NEW.estado,
@@ -1036,6 +1183,13 @@ ALTER TABLE `carritos`
   ADD KEY `idx_carritos_usuario_id` (`id_usuario`);
 
 --
+-- Indices de la tabla `categorias`
+--
+ALTER TABLE `categorias`
+  ADD PRIMARY KEY (`id_categoria`),
+  ADD UNIQUE KEY `uq_categorias_nombre` (`nombre`);
+
+--
 -- Indices de la tabla `detalle_pedidos`
 --
 ALTER TABLE `detalle_pedidos`
@@ -1066,7 +1220,8 @@ ALTER TABLE `pedidos`
 -- Indices de la tabla `productos`
 --
 ALTER TABLE `productos`
-  ADD PRIMARY KEY (`id_producto`);
+  ADD PRIMARY KEY (`id_producto`),
+  ADD KEY `idx_productos_categoria` (`id_categoria`);
 
 --
 -- Indices de la tabla `pujas`
@@ -1125,6 +1280,12 @@ ALTER TABLE `auditoria_subastas`
 --
 ALTER TABLE `carritos`
   MODIFY `id_carrito` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+
+--
+-- AUTO_INCREMENT de la tabla `categorias`
+--
+ALTER TABLE `categorias`
+  MODIFY `id_categoria` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT de la tabla `detalle_pedidos`
@@ -1203,6 +1364,12 @@ ALTER TABLE `items_carrito`
 --
 ALTER TABLE `pedidos`
   ADD CONSTRAINT `pedidos_ibfk_1` FOREIGN KEY (`id_usuario`) REFERENCES `usuarios` (`id_usuario`);
+
+--
+-- Filtros para la tabla `productos`
+--
+ALTER TABLE `productos`
+  ADD CONSTRAINT `fk_productos_categoria` FOREIGN KEY (`id_categoria`) REFERENCES `categorias` (`id_categoria`) ON UPDATE CASCADE;
 
 --
 -- Filtros para la tabla `pujas`
