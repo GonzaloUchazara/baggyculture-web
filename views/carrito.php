@@ -3,6 +3,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 require_once __DIR__ . '/../config/conexion.php';
+require_once __DIR__ . '/../includes/descuentos.php';
 if (!isset($_SESSION['id_usuario'])) {
     header('Location: login.php');
     exit;
@@ -20,7 +21,12 @@ $sql = "
         vp.id_variante,
         vp.talla,
         vp.color,
-        vp.foto1_pro
+        vp.foto1_pro,
+        (SELECT MAX(pr.porcentaje)
+         FROM promociones_categoria pr
+         WHERE pr.id_categoria = p.id_categoria
+           AND pr.estado = 'activo'
+           AND NOW() BETWEEN pr.fecha_inicio AND pr.fecha_fin) AS promo_porcentaje
     FROM carritos c
     INNER JOIN items_carrito ic ON c.id_carrito = ic.id_carrito
     INNER JOIN variantes_producto vp ON ic.id_variante = vp.id_variante
@@ -70,7 +76,8 @@ $subtotal_general = 0;
                     <?php 
                         $foto = !empty($item['foto1_pro']) ? $item['foto1_pro'] : $item['foto_pro'];
                         $ruta_img = !empty($foto) ? '../public/uploads/productos/' . $foto : '../public/uploads/default.jpg';
-                        $subtotal_item = $item['precio'] * $item['cantidad'];
+                        $precioInfo = calcularPrecioProducto($item['precio'], $item['promo_porcentaje'] ?? 0);
+                        $subtotal_item = $precioInfo['precio_final'] * $item['cantidad'];
                         $subtotal_general += $subtotal_item;
                     ?>
                     <article class="cart-item" data-id-item="<?= $item['id_item'] ?>">
@@ -91,7 +98,14 @@ $subtotal_general = 0;
                             </div>
 
                             <div class="item-unit-price">
-                                Precio unitario: Bs <?= number_format($item['precio'], 2) ?>
+                                Precio unitario:
+                                <?php if ($precioInfo['tiene_descuento']): ?>
+                                    <span class="unit-price-original">Bs <?= number_format($precioInfo['precio_original'], 2) ?></span>
+                                    <span class="unit-price-discounted">Bs <?= number_format($precioInfo['precio_final'], 2) ?></span>
+                                    <span class="unit-promo-badge">-<?= (int)$precioInfo['porcentaje'] ?>%</span>
+                                <?php else: ?>
+                                    Bs <?= number_format($precioInfo['precio_original'], 2) ?>
+                                <?php endif; ?>
                             </div>
                         </div>
 

@@ -73,6 +73,7 @@ $ruta_avatar      = "../public/uploads/perfil/" . htmlspecialchars($nombre_foto)
                 <a href="#datos" class="nav-item active" data-tab="datos">Datos de la Cuenta</a>
                 <a href="#pedidos" class="nav-item" data-tab="pedidos">Mis Pedidos</a>
                 <a href="../views/subastas.php" class="nav-item">Subastas</a>
+                <a href="#wishlist" class="nav-item" data-tab="wishlist">Mi Wishlist</a>
                 <a href="../controllers/controlador.php?accion=logout" class="nav-item logout">Cerrar Sesión</a>
             </nav>
         </aside>
@@ -150,6 +151,12 @@ $ruta_avatar      = "../public/uploads/perfil/" . htmlspecialchars($nombre_foto)
                 <div id="listaMisPedidos" class="pedidos-lista">
                     <p class="pedidos-vacio">Cargando tus pedidos...</p>
                 </div>
+            </div>
+
+            <div id="tab-wishlist" style="display: none;">
+                <h2>Mi Wishlist</h2>
+                <p class="subtitle">Tus prendas favoritas guardadas para después.</p>
+                <div id="listaWishlist" class="wishlist-grid"></div>
             </div>
 
 

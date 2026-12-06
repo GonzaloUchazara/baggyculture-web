@@ -3,6 +3,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 require_once __DIR__ . '/../config/conexion.php';
+require_once __DIR__ . '/../includes/descuentos.php';
 
 header('Content-Type: application/json');
 if (!isset($_SESSION['id_usuario'])) {
@@ -33,7 +34,12 @@ try {
             ic.id_carrito,
             ic.cantidad,
             p.precio,
-            p.stock AS stock_maximo
+            p.stock AS stock_maximo,
+            (SELECT MAX(pr.porcentaje)
+             FROM promociones_categoria pr
+             WHERE pr.id_categoria = p.id_categoria
+               AND pr.estado = 'activo'
+               AND NOW() BETWEEN pr.fecha_inicio AND pr.fecha_fin) AS promo_porcentaje
         FROM items_carrito ic
         INNER JOIN carritos c ON ic.id_carrito = c.id_carrito
         INNER JOIN variantes_producto vp ON ic.id_variante = vp.id_variante
@@ -58,7 +64,8 @@ try {
 
     $id_carrito = (int)$itemActual['id_carrito'];
     $cantidad   = (int)$itemActual['cantidad'];
-    $precio     = (float)$itemActual['precio'];
+    $precioInfo = calcularPrecioProducto($itemActual['precio'], $itemActual['promo_porcentaje'] ?? 0);
+    $precio     = $precioInfo['precio_final'];
     $stockMax   = (int)$itemActual['stock_maximo'];
 
    
@@ -95,7 +102,13 @@ try {
    
     $sqlTotales = "
         SELECT 
-            COALESCE(SUM(ic.cantidad * p.precio), 0) AS total_general,
+            COALESCE(SUM(ic.cantidad * ROUND(p.precio - (p.precio * (COALESCE((
+                SELECT MAX(pr.porcentaje)
+                FROM promociones_categoria pr
+                WHERE pr.id_categoria = p.id_categoria
+                  AND pr.estado = 'activo'
+                  AND NOW() BETWEEN pr.fecha_inicio AND pr.fecha_fin
+            ), 0) / 100)), 2)), 0) AS total_general,
             COALESCE(SUM(ic.cantidad), 0) AS total_prendas,
             COUNT(ic.id_item) AS total_filas
         FROM items_carrito ic

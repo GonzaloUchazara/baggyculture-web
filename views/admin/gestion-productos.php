@@ -18,6 +18,9 @@
                 <p>Administra el catálogo, stock global, estados y variantes de prendas.</p>
             </div>
             <div class="header-actions">
+                <button type="button" id="btnOpenPromoModal" class="btn btn-secondary">
+                    <i class="fa-solid fa-percent"></i> Promociones
+                </button>
                 <button type="button" id="btnOpenCatModal" class="btn btn-secondary">
                     <i class="fa-solid fa-tags"></i> Categorías
                 </button>
@@ -200,7 +203,94 @@
         </div>
     </div>
 
+    <div class="modal-overlay" id="promoModal">
+        <div class="modal-card promo-modal-card">
+            <div class="modal-header">
+                <h3>Gestión de Promociones</h3>
+                <button type="button" class="btn-close" id="btnClosePromoModal">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                <form id="promoForm" class="promo-form">
+                    <input type="hidden" id="promoId" name="id_promocion">
+
+                    <div class="form-grid promo-form-grid">
+                        <div class="form-group">
+                            <label for="promoCategoria">Categoría</label>
+                            <select id="promoCategoria" name="id_categoria" class="form-select" required>
+                                <option value="">Selecciona una categoría</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="promoTitulo">Título</label>
+                            <input type="text" id="promoTitulo" name="titulo" class="form-control" placeholder="Ej. Rebajas de Temporada" maxlength="100" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="promoPorcentaje">Porcentaje (%)</label>
+                            <input type="number" id="promoPorcentaje" name="porcentaje" class="form-control" min="1" max="99" step="0.01" placeholder="Ej. 20" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="promoEstado">Estado</label>
+                            <select id="promoEstado" name="estado" class="form-select" required>
+                                <option value="activo">Activo</option>
+                                <option value="inactivo">Inactivo</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="promoInicio">Fecha de inicio</label>
+                            <input type="datetime-local" id="promoInicio" name="fecha_inicio" class="form-control" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="promoFin">Fecha de fin</label>
+                            <input type="datetime-local" id="promoFin" name="fecha_fin" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="promo-form-actions">
+                        <button type="submit" class="btn btn-primary" id="btnSavePromo">
+                            <i class="fa-solid fa-plus"></i> Guardar Promoción
+                        </button>
+                        <button type="button" class="btn btn-light" id="btnCancelEditPromo" style="display: none;">
+                            Cancelar edición
+                        </button>
+                    </div>
+                    <small id="promoFeedback" class="category-feedback"></small>
+                </form>
+
+                <div class="table-container">
+                    <table class="custom-table promo-table">
+                        <thead>
+                            <tr>
+                                <th>Título</th>
+                                <th>Categoría</th>
+                                <th>Descuento</th>
+                                <th>Vigencia</th>
+                                <th>Estado</th>
+                                <th width="110" class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="promosTableBody">
+                            <tr>
+                                <td colspan="6" class="text-center py-4">Cargando promociones...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" id="btnCancelPromoModal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
     
     <script src="../../assets/js/productos.js"></script>
+    <script src="../../assets/js/promociones.js"></script>
 </body>
 </html>

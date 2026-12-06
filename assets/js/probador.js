@@ -1,5 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
     const productCards = document.querySelectorAll(".vton-card-item");
+    const categorySelect = document.getElementById("vton-garment-category");
     const userPhotoInput = document.getElementById("vton-user-photo");
     const userPreview = document.getElementById("vton-user-preview");
     const uploadPlaceholder = document.getElementById("vton-upload-placeholder");
@@ -23,6 +24,12 @@ document.addEventListener("DOMContentLoaded", () => {
             validateForm();
         });
     });
+
+    if (categorySelect) {
+        categorySelect.addEventListener("change", () => {
+            validateForm();
+        });
+    }
 
     userPhotoInput.addEventListener("change", (e) => {
         const file = e.target.files?.[0] || null;
@@ -48,11 +55,14 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     function validateForm() {
-        generateBtn.disabled = !(selectedProductId && selectedUserFile);
+        const hasCategory = Boolean(categorySelect && categorySelect.value);
+        generateBtn.disabled = !(selectedProductId && selectedUserFile && hasCategory);
     }
 
     generateBtn.addEventListener("click", async () => {
-        if (!selectedProductId || !selectedUserFile) {
+        const selectedCategory = categorySelect?.value;
+
+        if (!selectedProductId || !selectedUserFile || !selectedCategory) {
             return;
         }
 
@@ -61,6 +71,7 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             const formData = new FormData();
             formData.append("id_producto", selectedProductId);
+            formData.append("categoria", selectedCategory);
             formData.append("foto_usuario", selectedUserFile);
 
             const response = await fetch("../controllers/probador-controller.php?action=procesar", {

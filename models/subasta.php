@@ -15,6 +15,34 @@ class subasta{
 
     }
 
+    public function obtenerSubastasPublicas() {
+        $sql = "SELECT s.*, p.nombre, p.descripcion, p.precio AS precio_original,
+                       p.id_categoria, COALESCE(c.nombre, p.categoria) AS categoria_nombre,
+                       p.foto_pro, p.foto_pro AS foto,
+                       u.nombre AS nombre_ganador,
+                       (SELECT COUNT(*) FROM pujas pu WHERE pu.id_subasta = s.id_subasta) AS total_pujas,
+                       CASE
+                           WHEN s.estado = 'finalizada' OR s.fecha_fin <= NOW() THEN 'finalizadas'
+                           WHEN s.estado = 'activa' AND s.fecha_inicio > NOW() THEN 'proximas'
+                           ELSE 'activas'
+                       END AS estado_visual
+                FROM subastas s
+                INNER JOIN productos p ON s.id_producto = p.id_producto
+                LEFT JOIN categorias c ON p.id_categoria = c.id_categoria
+                LEFT JOIN usuarios u ON s.id_ganador = u.id_usuario
+                WHERE s.estado <> 'cancelada'
+                ORDER BY
+                    CASE
+                        WHEN s.estado = 'activa' AND s.fecha_inicio <= NOW() AND s.fecha_fin > NOW() THEN 1
+                        WHEN s.estado = 'activa' AND s.fecha_inicio > NOW() THEN 2
+                        ELSE 3
+                    END ASC,
+                    s.fecha_fin ASC";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function obtenerporid($id_subasta) {
         $sql = "SELECT s.*, p.nombre, p.descripcion, p.precio ,p.categoria AS precio_original, p.foto_pro, p.foto_pro AS foto, u.nombre AS nombre_ganador
                 FROM subastas s
@@ -47,7 +75,7 @@ class subasta{
             $this->pdo->beginTransaction();
 
             // bloquear subasta con for update 
-            $sqlCheck = "SELECT precio_actual, incremento_minimo, fecha_fin, estado 
+            $sqlCheck = "SELECT precio_actual, incremento_minimo, fecha_inicio, fecha_fin, estado 
                          FROM subastas 
                          WHERE id_subasta = :id FOR UPDATE";
             $stmtCheck = $this->pdo->prepare($sqlCheck);
@@ -57,6 +85,11 @@ class subasta{
             if (!$subasta || $subasta['estado'] !== 'activa') {
                 $this->pdo->rollBack();
                 return ['success' => false, 'mensaje' => 'La subasta no está disponible.'];
+            }
+
+            if (new DateTime() < new DateTime($subasta['fecha_inicio'])) {
+                $this->pdo->rollBack();
+                return ['success' => false, 'mensaje' => 'Esta subasta aún no ha iniciado.'];
             }
 
             if (new DateTime() > new DateTime($subasta['fecha_fin'])) {

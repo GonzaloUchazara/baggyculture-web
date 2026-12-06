@@ -23,6 +23,7 @@ function sumarIncremento(cantidad) {
 // Temporizador de cuenta regresiva
 const badgeReloj = document.getElementById('reloj-subasta');
 if (badgeReloj) {
+    const fechaInicioMs = parseInt(badgeReloj.getAttribute('data-inicio-ms'), 10);
     let fechaFin = parseInt(badgeReloj.getAttribute('data-fin-ms'), 10);
     if (!fechaFin || isNaN(fechaFin)) {
         const fechaFinAttr = badgeReloj.getAttribute('data-fin');
@@ -31,7 +32,31 @@ if (badgeReloj) {
         }
     }
 
-    if (fechaFin) {
+    if (fechaInicioMs && !isNaN(fechaInicioMs)) {
+        function actualizarRelojInicio() {
+            const ahora = new Date().getTime();
+            const distancia = fechaInicioMs - ahora;
+
+            if (distancia <= 0) {
+                if (timerInicio) clearInterval(timerInicio);
+                window.location.reload();
+                return;
+            }
+
+            const horas = Math.floor(distancia / (1000 * 60 * 60));
+            const minutos = Math.floor((distancia % (1000 * 60 * 60)) / (1000 * 60));
+            const segundos = Math.floor((distancia % (1000 * 60)) / 1000);
+
+            const h = String(horas).padStart(2, '0');
+            const m = String(minutos).padStart(2, '0');
+            const s = String(segundos).padStart(2, '0');
+
+            badgeReloj.innerText = `INICIA EN: ${h}h ${m}m ${s}s`;
+        }
+
+        actualizarRelojInicio();
+        const timerInicio = setInterval(actualizarRelojInicio, 1000);
+    } else if (fechaFin) {
         function actualizarReloj() {
             const ahora = new Date().getTime();
             const distancia = fechaFin - ahora;

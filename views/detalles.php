@@ -3,9 +3,20 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 require_once '../config/conexion.php';
+require_once '../includes/descuentos.php';
 $id_producto = isset($_GET['id_producto']) ? (int)$_GET['id_producto'] : 0;
 
-$stmt = $pdo->prepare("SELECT * From productos WHERE id_producto = :id AND estado = 'activo'");
+$stmt = $pdo->prepare("
+    SELECT p.*, pr.porcentaje AS promo_porcentaje, pr.titulo AS promo_titulo
+    FROM productos p
+    LEFT JOIN promociones_categoria pr
+           ON p.id_categoria = pr.id_categoria
+          AND pr.estado = 'activo'
+          AND NOW() BETWEEN pr.fecha_inicio AND pr.fecha_fin
+    WHERE p.id_producto = :id AND p.estado = 'activo'
+    ORDER BY pr.porcentaje DESC
+    LIMIT 1
+");
 
 $stmt->execute(['id' => $id_producto]);
 $producto = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -13,6 +24,8 @@ $producto = $stmt->fetch(PDO::FETCH_ASSOC);
 if(!$producto){
     die("no se encontro tal producto");
 }
+
+$precioInfo = calcularPrecioProducto($producto['precio'], $producto['promo_porcentaje'] ?? 0);
 
 $stmtVar = $pdo->prepare("SELECT * FROM variantes_producto WHERE id_producto = :id");
 $stmtVar->execute(['id' => $id_producto]);
@@ -90,7 +103,10 @@ function renderEstrellas($valor) {
     <link rel="stylesheet" href="../assets/css/navbar.css">
 </head>
 <body>
-  
+    <div class="back-bar">
+        <a href="catalogo.php" class="btn-back-catalog">&larr; Volver al Catálogo</a>
+    </div>
+
     <main class="product-detail-container">
 
         <section class="gallery-col">
@@ -127,7 +143,13 @@ function renderEstrellas($valor) {
             <p class="product-desc"><?= nl2br(htmlspecialchars($producto['descripcion'])) ?></p>
             
             <div class="product-price">
-                Bs. <?= number_format($producto['precio'], 2) ?>
+                <?php if ($precioInfo['tiene_descuento']): ?>
+                    <span class="price-original">Bs. <?= number_format($precioInfo['precio_original'], 2) ?></span>
+                    <span class="price-discounted">Bs. <?= number_format($precioInfo['precio_final'], 2) ?></span>
+                    <span class="price-discount-badge">-<?= (int)$precioInfo['porcentaje'] ?>%</span>
+                <?php else: ?>
+                    Bs. <?= number_format($precioInfo['precio_original'], 2) ?>
+                <?php endif; ?>
             </div>
 
             <form action="agregar-carrito.php" method="POST" class="purchase-form">

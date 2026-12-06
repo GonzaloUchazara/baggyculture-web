@@ -214,6 +214,20 @@ function initLoginModal() {
             }
         });
     }
+
+    // Mostrar / ocultar contraseña con el ojito
+    document.querySelectorAll('.toggle-password').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const field = btn.closest('.field');
+            const input = field ? field.querySelector('input') : null;
+            if (!input) return;
+
+            const mostrar = input.type === 'password';
+            input.type = mostrar ? 'text' : 'password';
+            btn.classList.toggle('is-visible', mostrar);
+            btn.setAttribute('title', mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña');
+        });
+    });
 }
 
 if (document.readyState === 'loading') {

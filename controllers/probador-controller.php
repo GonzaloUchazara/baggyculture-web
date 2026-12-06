@@ -38,6 +38,15 @@ class ProbadorController
             return;
         }
 
+        $categoriasPermitidas = ['upper_body', 'lower_body'];
+        $categoriaInput = $_POST['categoria'] ?? 'upper_body';
+        if (!in_array($categoriaInput, $categoriasPermitidas, true)) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Categoría de prenda no válida.']);
+            return;
+        }
+        $tipoPrenda = $categoriaInput;
+
         if (!isset($_FILES['foto_usuario']) || $_FILES['foto_usuario']['error'] !== UPLOAD_ERR_OK) {
             http_response_code(400);
             echo json_encode(['success' => false, 'message' => 'Debes subir una foto tuya válida.']);
@@ -97,7 +106,7 @@ class ProbadorController
 
         try {
             $descripcion = trim(($producto['nombre'] ?? '') . ' ' . ($producto['categoria'] ?? ''));
-            $resultado   = $this->vtonService->ejecutarPrueba($rutaTmpUsuario, $rutaPrenda, $descripcion);
+            $resultado   = $this->vtonService->ejecutarPrueba($rutaTmpUsuario, $rutaPrenda, $descripcion, $tipoPrenda);
 
             if (!$resultado['success']) {
                 http_response_code(500);

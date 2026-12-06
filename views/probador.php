@@ -38,6 +38,14 @@ if (!isset($productos)) {
                     <p class="vton-empty-msg">No hay prendas disponibles en este momento.</p>
                 <?php endif; ?>
             </div>
+            
+
+            <h2>Tipo de Prenda</h2>
+            <select id="vton-garment-category" name="garment_category" class="vton-category-select" aria-label="Tipo de prenda">
+                <option value="upper_body" selected>Parte Superior (Polera / Polerón)</option>
+                <option value="lower_body">Parte Inferior (Pantalón / Short)</option>
+            </select>
+
 
             <h2>2. Sube tu Foto</h2>
             <label for="vton-user-photo" class="vton-upload-box" id="vton-upload-box">

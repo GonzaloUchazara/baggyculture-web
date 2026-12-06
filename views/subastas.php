@@ -4,9 +4,21 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 require_once __DIR__ . '/../config/conexion.php';
-require_once __DIR__ . '/../models/Subasta.php';
+require_once __DIR__ . '/../models/subasta.php';
 $modeloSubasta = new subasta($pdo);
-$subastas = $modeloSubasta->obtenersubastasactivas();
+$subastas = $modeloSubasta->obtenerSubastasPublicas();
+
+$conteos = [
+    'activas' => 0,
+    'proximas' => 0,
+    'finalizadas' => 0,
+];
+foreach ($subastas as $subItem) {
+    $clave = $subItem['estado_visual'] ?? 'activas';
+    if (isset($conteos[$clave])) {
+        $conteos[$clave]++;
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -58,9 +70,9 @@ $subastas = $modeloSubasta->obtenersubastasactivas();
     <div class="filter-bar-container">
         
     <div class="filter-tabs">
-        <button class="tab-btn active">Activas Ahora (4)</button>
-        <button class="tab-btn">Próximas</button>
-        <button class="tab-btn">Finalizadas</button>
+        <button type="button" class="tab-btn active" data-tab="activas">Activas Ahora (<?= $conteos['activas'] ?>)</button>
+        <button type="button" class="tab-btn" data-tab="proximas">Próximas (<?= $conteos['proximas'] ?>)</button>
+        <button type="button" class="tab-btn" data-tab="finalizadas">Finalizadas (<?= $conteos['finalizadas'] ?>)</button>
       </div>
 
       <div class="filter-info">
@@ -80,19 +92,39 @@ $subastas = $modeloSubasta->obtenersubastasactivas();
           $foto_principal = (!empty($foto_nombre) && file_exists($ruta_fisica)) 
               ? '../public/uploads/productos/' . $foto_nombre 
               : '../public/uploads/default.jpg';
+          $estado_visual = $sub['estado_visual'] ?? 'activas';
+          $oculta = ($estado_visual !== 'activas') ? ' tab-oculta' : '';
         ?>
 
-        <a href="detalle_subasta.php?id=<?= $sub['id_subasta'] ?>" class="card-lote-subasta">
+        <a href="detalle_subasta.php?id=<?= $sub['id_subasta'] ?>" class="card-lote-subasta<?= $oculta ?>" data-estado="<?= htmlspecialchars($estado_visual) ?>">
                 <!-- Contenedor Imagen y Badges -->
                 <div class="card-imagen-wrapper">
-                    <span class="badge-en-vivo">• EN VIVO</span>
+                    <?php if ($estado_visual === 'proximas'): ?>
+                        <span class="badge-en-vivo badge-proxima">PRÓXIMA</span>
+                    <?php elseif ($estado_visual === 'finalizadas'): ?>
+                        <span class="badge-en-vivo badge-finalizada">FINALIZADA</span>
+                    <?php else: ?>
+                        <span class="badge-en-vivo">• EN VIVO</span>
+                    <?php endif; ?>
                     <img src="<?= htmlspecialchars($foto_principal) ?>" alt="<?= htmlspecialchars($sub['nombre']) ?>">
                     
                     <!-- Barra flotante de tiempo -->
-                    <div class="barra-tiempo-restante" data-fin="<?= $sub['fecha_fin'] ?>">
-                        <span class="label-tiempo">TIEMPO RESTANTE</span>
-                        <span class="cronometro-tiempo">--h --m --s</span>
-                    </div>
+                    <?php if ($estado_visual === 'proximas'): ?>
+                        <div class="barra-tiempo-restante" data-inicio="<?= htmlspecialchars($sub['fecha_inicio']) ?>">
+                            <span class="label-tiempo">INICIA EN</span>
+                            <span class="cronometro-tiempo">--h --m --s</span>
+                        </div>
+                    <?php elseif ($estado_visual === 'finalizadas'): ?>
+                        <div class="barra-tiempo-restante">
+                            <span class="label-tiempo">ESTADO</span>
+                            <span class="cronometro-tiempo cronometro-finalizado">FINALIZADA</span>
+                        </div>
+                    <?php else: ?>
+                        <div class="barra-tiempo-restante" data-fin="<?= htmlspecialchars($sub['fecha_fin']) ?>">
+                            <span class="label-tiempo">TIEMPO RESTANTE</span>
+                            <span class="cronometro-tiempo">--h --m --s</span>
+                        </div>
+                    <?php endif; ?>
 
                     
                 </div>
@@ -105,7 +137,7 @@ $subastas = $modeloSubasta->obtenersubastasactivas();
                     <!-- Caja Gris de Puja Actual -->
                     <div class="caja-resumen-puja">
                         <div class="col-puja">
-                            <span class="label-puja">PUJA ACTUAL</span>
+                            <span class="label-puja"><?= $estado_visual === 'finalizadas' ? 'PRECIO FINAL' : ($estado_visual === 'proximas' ? 'PRECIO BASE' : 'PUJA ACTUAL') ?></span>
                             <span class="valor-puja">Bs. <?= number_format($sub['precio_actual'], 0, ',', '.') ?></span>
                         </div>
                         <div class="col-conteo">
@@ -116,9 +148,8 @@ $subastas = $modeloSubasta->obtenersubastasactivas();
                 </div>
             </a>
         <?php endforeach; ?>
-    <?php else: ?>
-        <p class="sin-subastas">No hay subastas activas por el momento.</p>
     <?php endif; ?>
+    <p id="sin-subastas-msg" class="sin-subastas<?= $conteos['activas'] > 0 ? ' tab-oculta' : '' ?>">No hay subastas activas por el momento.</p>
 </div>
 
 

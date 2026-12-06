@@ -2,68 +2,171 @@
 
 class VtonService
 {
-    private $spaceUrl;
+    private $ootdSpaceUrl;
+    private $idmSpaceUrl;
     private $outputDir;
+    private $hfToken;
 
     public function __construct()
     {
-        $this->spaceUrl = 'https://yisol-idm-vton.hf.space';
-        $this->outputDir = dirname(__DIR__) . '/public/uploads/probador';
+        $this->ootdSpaceUrl = 'https://levihsu-ootdiffusion.hf.space';
+        $this->idmSpaceUrl  = 'https://yisol-idm-vton.hf.space';
+        $this->outputDir    = dirname(__DIR__) . '/public/uploads/probador';
+        $this->hfToken      = $this->cargarToken();
     }
 
-    public function ejecutarPrueba($rutaUsuario, $rutaPrenda, $descripcionPrenda)
+    private function cargarToken()
     {
-        if (function_exists('set_time_limit')) {
-            @set_time_limit(180);
+        $envToken = getenv('HF_TOKEN');
+        if (is_string($envToken) && trim($envToken) !== '') {
+            return trim($envToken);
         }
 
-        $uploadUsuario = $this->subirArchivoTemporal($rutaUsuario);
+        $configFile = dirname(__DIR__) . '/config/hf_config.php';
+        if (file_exists($configFile)) {
+            $config = require $configFile;
+            if (is_array($config) && !empty($config['hf_token'])) {
+                return trim((string)$config['hf_token']);
+            }
+        }
+
+        return '';
+    }
+
+    private function obtenerHeadersAuth(array $headers = [])
+    {
+        if ($this->hfToken !== '') {
+            $headers[] = 'Authorization: Bearer ' . $this->hfToken;
+        }
+        return $headers;
+    }
+
+    public function ejecutarPrueba($rutaUsuario, $rutaPrenda, $descripcionPrenda = '', $categoria = 'upper_body')
+    {
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(240);
+        }
+
+        if ($categoria === 'upper_body') {
+            $resultadoIdm = $this->ejecutarIdmVton($rutaUsuario, $rutaPrenda, $descripcionPrenda);
+            if ($resultadoIdm['success']) {
+                return $resultadoIdm;
+            }
+
+            // Fallback a OOTDiffusion HD (especializado en parte superior) si IDM-VTON falla o agota cuota
+            return $this->ejecutarOotDiffusion($rutaUsuario, $rutaPrenda, $categoria, true);
+        }
+
+        return $this->ejecutarOotDiffusion($rutaUsuario, $rutaPrenda, $categoria, false);
+    }
+
+    private function ejecutarIdmVton($rutaUsuario, $rutaPrenda, $descripcionPrenda = '')
+    {
+        $spaceUrl  = $this->idmSpaceUrl;
+        $apiPrefix = '';
+
+        $uploadUsuario = $this->subirArchivoTemporal($rutaUsuario, $spaceUrl, $apiPrefix);
         if (!$uploadUsuario['success']) {
             return ['success' => false, 'error' => 'Error al subir tu foto al servicio: ' . $uploadUsuario['error']];
         }
 
-        $uploadPrenda = $this->subirArchivoTemporal($rutaPrenda);
+        $uploadPrenda = $this->subirArchivoTemporal($rutaPrenda, $spaceUrl, $apiPrefix);
         if (!$uploadPrenda['success']) {
             return ['success' => false, 'error' => 'Error al subir la prenda al servicio: ' . $uploadPrenda['error']];
         }
 
-        $pathUsuario = $uploadUsuario['path'];
-        $pathPrenda  = $uploadPrenda['path'];
+        $fileUsuario = $this->crearFileData($spaceUrl, $apiPrefix, $uploadUsuario['path'], $rutaUsuario);
+        $filePrenda  = $this->crearFileData($spaceUrl, $apiPrefix, $uploadPrenda['path'], $rutaPrenda);
+        $desc        = trim($descripcionPrenda) !== '' ? trim($descripcionPrenda) : 'upper body garment';
 
         $payload = [
             'data' => [
                 [
-                    'background' => [
-                        'path'      => $pathUsuario,
-                        'url'       => $this->spaceUrl . '/file=' . $pathUsuario,
-                        'orig_name' => basename($rutaUsuario),
-                        'size'      => filesize($rutaUsuario),
-                        'mime_type' => $this->obtenerMime($rutaUsuario),
-                        'meta'      => ['_type' => 'gradio.FileData']
-                    ],
-                    'layers'    => [],
-                    'composite' => null
+                    'background' => $fileUsuario,
+                    'layers'     => [],
+                    'composite'  => null,
                 ],
-                [
-                    'path'      => $pathPrenda,
-                    'url'       => $this->spaceUrl . '/file=' . $pathPrenda,
-                    'orig_name' => basename($rutaPrenda),
-                    'size'      => filesize($rutaPrenda),
-                    'mime_type' => $this->obtenerMime($rutaPrenda),
-                    'meta'      => ['_type' => 'gradio.FileData']
-                ],
-                !empty($descripcionPrenda) ? $descripcionPrenda : 'upper-body clothing',
-                true,
-                false,
-                30,
-                42
+                $filePrenda,
+                $desc,
+                true,  // is_checked: auto-masking
+                true,  // is_checked_crop: auto-crop y ajuste a proporción 3:4
+                30,    // denoise_steps
+                42     // seed
             ]
         ];
 
-        $ch = curl_init($this->spaceUrl . '/call/tryon');
+        return $this->llamarEndpointGradio($spaceUrl, $apiPrefix, '/call/tryon', $payload);
+    }
+
+    private function ejecutarOotDiffusion($rutaUsuario, $rutaPrenda, $categoria, $usarHd = false)
+    {
+        $spaceUrl  = $this->ootdSpaceUrl;
+        $apiPrefix = '/gradio_api';
+
+        $uploadUsuario = $this->subirArchivoTemporal($rutaUsuario, $spaceUrl, $apiPrefix);
+        if (!$uploadUsuario['success']) {
+            return ['success' => false, 'error' => 'Error al subir tu foto al servicio: ' . $uploadUsuario['error']];
+        }
+
+        $uploadPrenda = $this->subirArchivoTemporal($rutaPrenda, $spaceUrl, $apiPrefix);
+        if (!$uploadPrenda['success']) {
+            return ['success' => false, 'error' => 'Error al subir la prenda al servicio: ' . $uploadPrenda['error']];
+        }
+
+        $fileUsuario = $this->crearFileData($spaceUrl, $apiPrefix, $uploadUsuario['path'], $rutaUsuario);
+        $filePrenda  = $this->crearFileData($spaceUrl, $apiPrefix, $uploadPrenda['path'], $rutaPrenda);
+
+        if ($usarHd && $categoria === 'upper_body') {
+            $endpoint = '/call/process_hd';
+            $data = [
+                $fileUsuario,
+                $filePrenda,
+                1,    // n_samples
+                30,   // n_steps (subido de 20 a 30 para menos deformaciones)
+                2.5,  // image_scale
+                -1    // seed
+            ];
+        } else {
+            $mapaCategorias = [
+                'upper_body' => 'Upper-body',
+                'lower_body' => 'Lower-body',
+            ];
+            $categoriaHf = $mapaCategorias[$categoria] ?? 'Upper-body';
+            $endpoint = '/call/process_dc';
+            $data = [
+                $fileUsuario,
+                $filePrenda,
+                $categoriaHf,
+                1,    // n_samples
+                30,   // n_steps (subido de 20 a 30 para menos deformaciones)
+                2.5,  // image_scale
+                -1    // seed
+            ];
+        }
+
+        return $this->llamarEndpointGradio($spaceUrl, $apiPrefix, $endpoint, ['data' => $data]);
+    }
+
+    private function crearFileData($spaceUrl, $apiPrefix, $remotePath, $localPath)
+    {
+        return [
+            'path'      => $remotePath,
+            'url'       => $spaceUrl . $apiPrefix . '/file=' . $remotePath,
+            'orig_name' => basename($localPath),
+            'size'      => filesize($localPath),
+            'mime_type' => $this->obtenerMime($localPath),
+            'meta'      => ['_type' => 'gradio.FileData']
+        ];
+    }
+
+    private function llamarEndpointGradio($spaceUrl, $apiPrefix, $endpoint, array $payload)
+    {
+        $callUrl = $spaceUrl . $apiPrefix . $endpoint;
+
+        $ch = curl_init($callUrl);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, $this->obtenerHeadersAuth(['Content-Type: application/json']));
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
         curl_setopt($ch, CURLOPT_TIMEOUT, 60);
 
@@ -85,7 +188,7 @@ class VtonService
             return ['success' => false, 'error' => 'Respuesta no válida del servicio de IA.'];
         }
 
-        return $this->obtenerResultado($data['event_id']);
+        return $this->obtenerResultado($spaceUrl, $apiPrefix, $endpoint, $data['event_id']);
     }
 
     private function obtenerMime($rutaArchivo)
@@ -99,14 +202,18 @@ class VtonService
         return 'image/jpeg';
     }
 
-    private function subirArchivoTemporal($rutaArchivo)
+    private function subirArchivoTemporal($rutaArchivo, $spaceUrl, $apiPrefix)
     {
         $mime  = $this->obtenerMime($rutaArchivo);
         $cfile = new CURLFile($rutaArchivo, $mime, basename($rutaArchivo));
 
-        $ch = curl_init($this->spaceUrl . '/upload');
+        $ch = curl_init($spaceUrl . $apiPrefix . '/upload');
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_POST, true);
+        $headers = $this->obtenerHeadersAuth();
+        if (!empty($headers)) {
+            curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+        }
         curl_setopt($ch, CURLOPT_POSTFIELDS, ['files' => $cfile]);
         curl_setopt($ch, CURLOPT_TIMEOUT, 60);
 
@@ -131,13 +238,17 @@ class VtonService
         return ['success' => true, 'path' => $resultado[0]];
     }
 
-    private function obtenerResultado($eventId)
+    private function obtenerResultado($spaceUrl, $apiPrefix, $endpoint, $eventId)
     {
-        $urlStatus = $this->spaceUrl . '/call/tryon/' . urlencode($eventId);
+        $urlStatus = $spaceUrl . $apiPrefix . $endpoint . '/' . urlencode($eventId);
 
         // El endpoint SSE de Gradio mantiene la conexión abierta hasta terminar o dar error
         $ch = curl_init($urlStatus);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        $headers = $this->obtenerHeadersAuth();
+        if (!empty($headers)) {
+            curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+        }
         curl_setopt($ch, CURLOPT_TIMEOUT, 150);
         curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 20);
         $response  = curl_exec($ch);
@@ -177,10 +288,11 @@ class VtonService
                     ];
                 }
 
-                if (isset($data[0]['url']) || isset($data[0]['path'])) {
-                    $remoteUrl = !empty($data[0]['url'])
-                        ? $data[0]['url']
-                        : $this->spaceUrl . '/file=' . $data[0]['path'];
+                $imagenSalida = $data[0][0]['image'] ?? $data[0] ?? null;
+                if (is_array($imagenSalida) && (!empty($imagenSalida['url']) || !empty($imagenSalida['path']))) {
+                    $remoteUrl = !empty($imagenSalida['url'])
+                        ? $imagenSalida['url']
+                        : $spaceUrl . $apiPrefix . '/file=' . $imagenSalida['path'];
 
                     return $this->guardarResultadoLocal($remoteUrl);
                 }
@@ -199,6 +311,10 @@ class VtonService
         $ch = curl_init($remoteUrl);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+        $headers = $this->obtenerHeadersAuth();
+        if (!empty($headers)) {
+            curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+        }
         curl_setopt($ch, CURLOPT_TIMEOUT, 60);
         $imgBytes    = curl_exec($ch);
         $httpCode    = curl_getinfo($ch, CURLINFO_HTTP_CODE);

@@ -4,6 +4,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 require_once __DIR__ . '/../config/conexion.php';
+require_once __DIR__ . '/../includes/descuentos.php';
 
 if (!isset($_SESSION['id_usuario'])) {
     header('Location: login.php');
@@ -36,7 +37,12 @@ try {
             p.id_producto,
             p.nombre,
             p.precio,
-            p.stock
+            p.stock,
+            (SELECT MAX(pr.porcentaje)
+             FROM promociones_categoria pr
+             WHERE pr.id_categoria = p.id_categoria
+               AND pr.estado = 'activo'
+               AND NOW() BETWEEN pr.fecha_inicio AND pr.fecha_fin) AS promo_porcentaje
         FROM carritos c
         INNER JOIN items_carrito ic ON c.id_carrito = ic.id_carrito
         INNER JOIN variantes_producto vp ON ic.id_variante = vp.id_variante
@@ -56,12 +62,14 @@ try {
 
    
     $totalPedido = 0;
-    foreach ($items as $item) {
+    foreach ($items as $idx => $item) {
         if ($item['stock'] < $item['cantidad']) {
             $pdo->rollBack();
             die("Lo sentimos, no hay suficiente stock disponible de la prenda: " . htmlspecialchars($item['nombre']));
         }
-        $totalPedido += $item['precio'] * $item['cantidad'];
+        $precioInfo = calcularPrecioProducto($item['precio'], $item['promo_porcentaje'] ?? 0);
+        $items[$idx]['precio_final'] = $precioInfo['precio_final'];
+        $totalPedido += $precioInfo['precio_final'] * $item['cantidad'];
     }
 
     
@@ -94,7 +102,7 @@ try {
             ':id_pedido'       => $id_pedido,
             ':id_variante'     => $item['id_variante'],
             ':cantidad'        => $item['cantidad'],
-            ':precio_unitario' => $item['precio']
+            ':precio_unitario' => $item['precio_final']
         ]);
 
         

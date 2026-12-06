@@ -581,3 +581,28 @@ body {
     color: var(--danger);
     border: 1px solid rgba(239, 68, 68, 0.3);
 }
+
+.promo-modal-card {
+    max-width: 820px;
+}
+
+.promo-form {
+    margin-bottom: 1.25rem;
+}
+
+.promo-form-grid {
+    gap: 0.9rem;
+}
+
+.promo-form-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    align-items: center;
+}
+
+.promo-dates {
+    font-size: 0.78rem;
+    color: var(--text-muted, #6b7280);
+    line-height: 1.35;
+}

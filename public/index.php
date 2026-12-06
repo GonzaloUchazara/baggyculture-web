@@ -1,7 +1,21 @@
+
 <?php
+
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+
+require_once __DIR__ . '/../config/conexion.php';
+require_once __DIR__ . '/../includes/registrar_visita.php';
+registrarVisitaTienda($pdo);
+
+$sqlDestacados = "SELECT id_producto, nombre, precio, categoria, calificacion, estado, foto_pro
+                  FROM productos
+                  WHERE estado = 'activo' AND calificacion >= 4.5
+                  ORDER BY calificacion DESC, id_producto DESC";
+$stmtDestacados = $pdo->prepare($sqlDestacados);
+$stmtDestacados->execute();
+$destacados = $stmtDestacados->fetchAll();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -173,12 +187,81 @@ if (session_status() === PHP_SESSION_NONE) {
   </div>
 
   <div class="filter-buttons">
-    <button type="button" class="filter-btn active">Todos</button>
-    <button type="button" class="filter-btn">Mujer</button>
-    <button type="button" class="filter-btn">Hombre</button>
-    <button type="button" class="filter-btn">Novedades</button>
+    <button type="button" class="filter-btn active" data-filter="todos">Todos</button>
+    <button type="button" class="filter-btn" data-filter="mujer">Mujer</button>
+    <button type="button" class="filter-btn" data-filter="hombre">Hombre</button>
+    <button type="button" class="filter-btn" data-filter="novedades">Novedades</button>
   </div>
 </section>
+
+<!-- Slider de Productos Destacados (Calificación >= 4.5 / POPULAR) -->
+<section class="featured-slider-section">
+  <button type="button" class="slider-btn slider-prev" id="sliderPrev" aria-label="Productos anteriores">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="15 18 9 12 15 6"></polyline>
+    </svg>
+  </button>
+
+  <div class="slider-track" id="featuredSliderTrack">
+    <?php if (!empty($destacados)): ?>
+      <?php foreach ($destacados as $producto): ?>
+        <?php
+          $ruta_imagen = !empty($producto['foto_pro']) ? 'uploads/productos/' . $producto['foto_pro'] : 'uploads/default.jpg';
+        ?>
+        <div class="card" data-categoria="<?php echo htmlspecialchars(strtolower($producto['categoria'])); ?>">
+          <div class="card-media">
+            <a href="../views/detalles.php?id_producto=<?php echo $producto['id_producto']; ?>">
+              <img src="<?php echo htmlspecialchars($ruta_imagen); ?>" alt="<?php echo htmlspecialchars($producto['nombre']); ?>" class="card-img">
+            </a>
+
+            <?php if ($producto['calificacion'] >= 4.5): ?>
+              <span class="badge-bestseller">POPULAR</span>
+            <?php endif; ?>
+
+            <button class="btn-wishlist" data-id="<?php echo $producto['id_producto']; ?>" aria-label="Añadir a favoritos" type="button">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="card-content">
+            <div class="card-meta">
+              <span class="category"><?php echo htmlspecialchars($producto['categoria']); ?></span>
+              <div class="rating">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+                <span><?php echo number_format($producto['calificacion'], 1); ?></span>
+              </div>
+            </div>
+
+            <h3 class="card-title"><?php echo htmlspecialchars($producto['nombre']); ?></h3>
+            <div class="card-price"><?php echo number_format($producto['precio'], 2); ?> Bs</div>
+
+            <button class="btn-add" data-id="<?php echo $producto['id_producto']; ?>" type="button">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 6h-2c0-2.76-2.24-5-5-5S7 3.24 7 6H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-7-3c1.66 0 3 1.34 3 3H9c0-1.66 1.34-3 3-3zm7 17H5V8h2v2c0 .55.45 1 1 1s1-.45 1-1V8h6v2c0 .55.45 1 1 1s1-.45 1-1V8h2v12z"/>
+              </svg>
+              <span>Añadir al Carrito</span>
+            </button>
+          </div>
+        </div>
+      <?php endforeach; ?>
+    <?php endif; ?>
+    <p class="slider-empty-msg" id="sliderEmptyMsg" style="<?php echo empty($destacados) ? '' : 'display: none;'; ?>">
+      No se encontraron productos populares en esta categoría.
+    </p>
+  </div>
+
+  <button type="button" class="slider-btn slider-next" id="sliderNext" aria-label="Siguientes productos">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </button>
+</section>
+<section class="featured-slider-section">
+  <button type="button" class="slider-btn slider-prev" aria-label="Anterior">&#10094;</button>
 
 
 
@@ -328,5 +411,69 @@ if (session_status() === PHP_SESSION_NONE) {
     </div>
   </div>
 </footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const track = document.getElementById('featuredSliderTrack');
+  const prevBtn = document.getElementById('sliderPrev');
+  const nextBtn = document.getElementById('sliderNext');
+  const emptyMsg = document.getElementById('sliderEmptyMsg');
+  const filterBtns = document.querySelectorAll('.featured-products-header .filter-btn');
+
+  if (track && prevBtn && nextBtn) {
+    const getStep = () => {
+      const visibleCard = track.querySelector('.card:not([style*="display: none"])');
+      if (!visibleCard) return 304;
+      const styles = window.getComputedStyle(track);
+      const gap = parseFloat(styles.gap || styles.columnGap) || 24;
+      return visibleCard.getBoundingClientRect().width + gap;
+    };
+
+    prevBtn.addEventListener('click', () => {
+      track.scrollBy({ left: -getStep(), behavior: 'smooth' });
+    });
+
+    nextBtn.addEventListener('click', () => {
+      track.scrollBy({ left: getStep(), behavior: 'smooth' });
+    });
+  }
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const filtro = btn.dataset.filter || 'todos';
+      const cards = track ? track.querySelectorAll('.card') : [];
+      let visibles = 0;
+
+      cards.forEach(card => {
+        const categoria = (card.dataset.categoria || '').toLowerCase();
+        const mostrar = filtro === 'todos' || categoria.includes(filtro);
+        card.style.display = mostrar ? 'flex' : 'none';
+        if (mostrar) visibles++;
+      });
+
+      if (emptyMsg) {
+        emptyMsg.style.display = visibles === 0 ? 'block' : 'none';
+      }
+      if (track) {
+        track.scrollLeft = 0;
+      }
+    });
+  });
+
+  document.querySelectorAll('.featured-slider-section .btn-add').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const idProducto = btn.dataset.id;
+      if (idProducto) {
+        window.location.href = `../views/detalles.php?id_producto=${idProducto}`;
+      }
+    });
+  });
+});
+</script>
+<script src="../assets/js/wishlist.js"></script>
 </body>
 </html>

@@ -99,6 +99,29 @@
 .item-unit-price {
     font-size: 0.85rem;
     color: #6b7280;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.unit-price-original {
+    text-decoration: line-through;
+    color: #9ca3af;
+}
+
+.unit-price-discounted {
+    color: #e11d48;
+    font-weight: 700;
+}
+
+.unit-promo-badge {
+    background-color: #e11d48;
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
 }
 
 /* Controles de cantidad */

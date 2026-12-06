@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1:3307
--- Tiempo de generación: 23-11-2026 a las 22:02:28
+-- Tiempo de generación: 05-12-2026 a las 01:25:17
 -- Versión del servidor: 10.4.32-MariaDB
 -- Versión de PHP: 8.2.12
 
@@ -149,7 +149,52 @@ INSERT INTO `auditoria` (`id_auditoria`, `nombre_tabla`, `operacion`, `fecha_ope
 (62, 'subastas', 'UPDATE', '2026-11-23', 'root@localhost', '3', 'AFTER', '{\"id_subasta\": 3, \"id_producto\": 2, \"precio_base\": 200.00, \"precio_actual\": 300.00, \"incremento_minimo\": 10.00, \"fecha_inicio\": \"2026-11-18 20:30:00\", \"fecha_fin\": \"2026-11-25 21:15:00\", \"id_ganador\": 6, \"estado\": \"activa\"}', '{\"id_subasta\": 3, \"id_producto\": 2, \"precio_base\": 200.00, \"precio_actual\": 400.00, \"incremento_minimo\": 10.00, \"fecha_inicio\": \"2026-11-18 20:30:00\", \"fecha_fin\": \"2026-11-25 21:15:00\", \"id_ganador\": 12, \"estado\": \"activa\"}'),
 (63, 'pujas', 'INSERT', '2026-11-23', 'root@localhost', '8', 'AFTER', NULL, '{\"id_puja\": 8, \"id_subasta\": 3, \"id_usuario\": 12, \"monto\": 400.00, \"fecha_puja\": \"2026-11-23 09:16:59\"}'),
 (64, 'subastas', 'UPDATE', '2026-11-23', 'root@localhost', '3', 'AFTER', '{\"id_subasta\": 3, \"id_producto\": 2, \"precio_base\": 200.00, \"precio_actual\": 400.00, \"incremento_minimo\": 10.00, \"fecha_inicio\": \"2026-11-18 20:30:00\", \"fecha_fin\": \"2026-11-25 21:15:00\", \"id_ganador\": 12, \"estado\": \"activa\"}', '{\"id_subasta\": 3, \"id_producto\": 2, \"precio_base\": 200.00, \"precio_actual\": 450.00, \"incremento_minimo\": 10.00, \"fecha_inicio\": \"2026-11-18 20:30:00\", \"fecha_fin\": \"2026-11-25 21:15:00\", \"id_ganador\": 6, \"estado\": \"activa\"}'),
-(65, 'pujas', 'INSERT', '2026-11-23', 'root@localhost', '9', 'AFTER', NULL, '{\"id_puja\": 9, \"id_subasta\": 3, \"id_usuario\": 6, \"monto\": 450.00, \"fecha_puja\": \"2026-11-23 09:17:11\"}');
+(65, 'pujas', 'INSERT', '2026-11-23', 'root@localhost', '9', 'AFTER', NULL, '{\"id_puja\": 9, \"id_subasta\": 3, \"id_usuario\": 6, \"monto\": 450.00, \"fecha_puja\": \"2026-11-23 09:17:11\"}'),
+(66, 'pedidos', 'INSERT', '2026-11-25', 'root@localhost', '4', 'AFTER', NULL, '{\"id_pedido\": 4, \"id_usuario\": 6, \"total\": 300.00, \"estado\": \"pendiente\", \"metodo_pago\": \"QR / Transferencia\", \"direccion_envio\": \"zona prado\", \"fecha_pedido\": \"2026-11-25 07:51:15\"}'),
+(67, 'detalle_pedidos', 'INSERT', '2026-11-25', 'root@localhost', '4', 'AFTER', NULL, '{\"id_detalle\": 4, \"id_pedido\": 4, \"id_variante\": 19, \"cantidad\": 1, \"precio_unitario\": 300.00}'),
+(68, 'productos', 'UPDATE', '2026-11-25', 'root@localhost', '11', 'AFTER', '{\"id_producto\": 11, \"nombre\": \"prenda de prueba\", \"descripcion\": \"tela de seda\", \"precio\": 300, \"stock\": 15, \"categoria\": \"hoodies\", \"calificacion\": 5.00, \"estado\": \"activo\", \"foto_pro\": \"prod_6afef4d88d66b8.34118961.jpg\"}', '{\"id_producto\": 11, \"nombre\": \"prenda de prueba\", \"descripcion\": \"tela de seda\", \"precio\": 300, \"stock\": 14, \"categoria\": \"hoodies\", \"calificacion\": 5.00, \"estado\": \"activo\", \"foto_pro\": \"prod_6afef4d88d66b8.34118961.jpg\"}'),
+(69, 'subastas', 'UPDATE', '2026-11-25', 'root@localhost', '3', 'AFTER', '{\"id_subasta\": 3, \"id_producto\": 2, \"precio_base\": 200.00, \"precio_actual\": 450.00, \"incremento_minimo\": 10.00, \"fecha_inicio\": \"2026-11-18 20:30:00\", \"fecha_fin\": \"2026-11-25 21:15:00\", \"id_ganador\": 6, \"estado\": \"activa\"}', '{\"id_subasta\": 3, \"id_producto\": 2, \"precio_base\": 200.00, \"precio_actual\": 470.00, \"incremento_minimo\": 10.00, \"fecha_inicio\": \"2026-11-18 20:30:00\", \"fecha_fin\": \"2026-11-25 21:15:00\", \"id_ganador\": 6, \"estado\": \"activa\"}'),
+(70, 'pujas', 'INSERT', '2026-11-25', 'root@localhost', '10', 'AFTER', NULL, '{\"id_puja\": 10, \"id_subasta\": 3, \"id_usuario\": 6, \"monto\": 470.00, \"fecha_puja\": \"2026-11-25 07:53:24\"}'),
+(71, 'usuarios', 'UPDATE', '2026-11-25', 'root@localhost', '12', 'AFTER', '{\"id_usuario\": 12, \"nombre\": \"sofia\", \"apellido\": \"ibanes\", \"email\": \"sofia@gmail.com\", \"telefono\": null, \"rol\": \"cliente\", \"foto_perfil\": \"default_user.jpg\", \"creado_en\": \"2026-11-23 09:15:58\"}', '{\"id_usuario\": 12, \"nombre\": \"sofia\", \"apellido\": \"ibanes\", \"email\": \"sofia@gmail.com\", \"telefono\": null, \"rol\": \"asesor\", \"foto_perfil\": \"default_user.jpg\", \"creado_en\": \"2026-11-23 09:15:58\"}'),
+(72, 'usuarios', 'UPDATE', '2026-11-25', 'root@localhost', '6', 'AFTER', '{\"id_usuario\": 6, \"nombre\": \"baagy\", \"apellido\": \"elbaggy\", \"email\": \"baggycliente@gmai.com\", \"telefono\": \"78842399\", \"rol\": \"cliente\", \"foto_perfil\": \"user_6_1794447693.jpg\", \"creado_en\": \"2026-11-09 11:50:46\"}', '{\"id_usuario\": 6, \"nombre\": \"baagy\", \"apellido\": \"elbaggy\", \"email\": \"baggycliente@gmai.com\", \"telefono\": \"78842399\", \"rol\": \"cliente\", \"foto_perfil\": \"user_6_1795607932.jpg\", \"creado_en\": \"2026-11-09 11:50:46\"}'),
+(73, 'usuarios', 'UPDATE', '2026-11-25', 'root@localhost', '12', 'AFTER', '{\"id_usuario\": 12, \"nombre\": \"sofia\", \"apellido\": \"ibanes\", \"email\": \"sofia@gmail.com\", \"telefono\": null, \"rol\": \"asesor\", \"foto_perfil\": \"default_user.jpg\", \"creado_en\": \"2026-11-23 09:15:58\"}', '{\"id_usuario\": 12, \"nombre\": \"sofia\", \"apellido\": \"ibanes\", \"email\": \"sofia@gmail.com\", \"telefono\": null, \"rol\": \"asesor\", \"foto_perfil\": \"user_12_1795608005.jpg\", \"creado_en\": \"2026-11-23 09:15:58\"}'),
+(74, 'productos', 'INSERT', '2026-11-25', 'root@localhost', '13', 'AFTER', NULL, '{\"id_producto\": 13, \"nombre\": \"baggy cargo\", \"descripcion\": \"pantalon de tela\", \"precio\": 450, \"stock\": 0, \"categoria\": \"1\", \"calificacion\": 5.00, \"estado\": \"activo\", \"foto_pro\": \"prod_6b06ced5872f37.59661547.jpg\"}'),
+(75, 'variantes_producto', 'INSERT', '2026-11-25', 'root@localhost', '22', 'AFTER', NULL, '{\"id_variante\": 22, \"id_producto\": 13, \"talla\": \"?\", \"color\": \"negro\", \"foto1_pro\": \"prod_6b06ced58970d7.35013968.jpg\", \"foto2_pro\": \"prod_6b06ced589bc73.97497540.jpg\"}'),
+(76, 'productos', 'UPDATE', '2026-12-01', 'root@localhost', '13', 'AFTER', '{\"id_producto\": 13, \"nombre\": \"baggy cargo\", \"descripcion\": \"pantalon de tela\", \"precio\": 450, \"stock\": 0, \"categoria\": \"1\", \"calificacion\": 5.00, \"estado\": \"activo\", \"foto_pro\": \"prod_6b06ced5872f37.59661547.jpg\"}', '{\"id_producto\": 13, \"nombre\": \"baggy cargo\", \"descripcion\": \"pantalon de tela\", \"precio\": 450, \"stock\": 0, \"categoria\": \"1\", \"calificacion\": 5.00, \"estado\": \"activo\", \"foto_pro\": \"prod_6b06ced5872f37.59661547.jpg\"}'),
+(77, 'productos', 'UPDATE', '2026-12-01', 'root@localhost', '9', 'AFTER', '{\"id_producto\": 9, \"nombre\": \"tenis\", \"descripcion\": \"tenis rojo\", \"precio\": 123, \"stock\": 10, \"categoria\": \"accesorios\", \"calificacion\": 4.50, \"estado\": \"activo\", \"foto_pro\": \"default.jpg\"}', '{\"id_producto\": 9, \"nombre\": \"tenis\", \"descripcion\": \"tenis rojo\", \"precio\": 123, \"stock\": 10, \"categoria\": \"accesorios\", \"calificacion\": 4.50, \"estado\": \"activo\", \"foto_pro\": \"default.jpg\"}'),
+(78, 'productos', 'UPDATE', '2026-12-01', 'root@localhost', '12', 'AFTER', '{\"id_producto\": 12, \"nombre\": \"baggy pant\", \"descripcion\": \"negros\", \"precio\": 200, \"stock\": 5, \"categoria\": \"baggy\", \"calificacion\": 5.00, \"estado\": \"activo\", \"foto_pro\": \"prod_6b0439baa02552.70927532.jpg\"}', '{\"id_producto\": 12, \"nombre\": \"baggy pant\", \"descripcion\": \"negros\", \"precio\": 200, \"stock\": 5, \"categoria\": \"baggy\", \"calificacion\": 5.00, \"estado\": \"activo\", \"foto_pro\": \"prod_6b0439baa02552.70927532.jpg\"}'),
+(79, 'productos', 'UPDATE', '2026-12-01', 'root@localhost', '2', 'AFTER', '{\"id_producto\": 2, \"nombre\": \"prueba2\", \"descripcion\": \"ropa de prueba de muestra pe prueba de cambios editar crud\", \"precio\": 67, \"stock\": 8, \"categoria\": \"baggy la ropa\", \"calificacion\": 4.00, \"estado\": \"activo\", \"foto_pro\": \"prueba2.jpg\"}', '{\"id_producto\": 2, \"nombre\": \"prueba2\", \"descripcion\": \"ropa de prueba de muestra pe prueba de cambios editar crud\", \"precio\": 67, \"stock\": 8, \"categoria\": \"baggy la ropa\", \"calificacion\": 4.00, \"estado\": \"activo\", \"foto_pro\": \"prueba2.jpg\"}'),
+(80, 'productos', 'UPDATE', '2026-12-01', 'root@localhost', '8', 'AFTER', '{\"id_producto\": 8, \"nombre\": \"Hoodie Street Classic\", \"descripcion\": \"Polerón oversize de algodón friso premium\", \"precio\": 180, \"stock\": 15, \"categoria\": \"hoodies\", \"calificacion\": 5.00, \"estado\": \"activo\", \"foto_pro\": \"prueba3.jpg\"}', '{\"id_producto\": 8, \"nombre\": \"Hoodie Street Classic\", \"descripcion\": \"Polerón oversize de algodón friso premium\", \"precio\": 180, \"stock\": 15, \"categoria\": \"hoodies\", \"calificacion\": 5.00, \"estado\": \"activo\", \"foto_pro\": \"prueba3.jpg\"}'),
+(81, 'productos', 'UPDATE', '2026-12-01', 'root@localhost', '10', 'AFTER', '{\"id_producto\": 10, \"nombre\": \"producto prueba\", \"descripcion\": \"de tela\", \"precio\": 200, \"stock\": 24, \"categoria\": \"hoodies\", \"calificacion\": 5.00, \"estado\": \"activo\", \"foto_pro\": \"prod_6afef4372f0017.45073073.jpg\"}', '{\"id_producto\": 10, \"nombre\": \"producto prueba\", \"descripcion\": \"de tela\", \"precio\": 200, \"stock\": 24, \"categoria\": \"hoodies\", \"calificacion\": 5.00, \"estado\": \"activo\", \"foto_pro\": \"prod_6afef4372f0017.45073073.jpg\"}'),
+(82, 'productos', 'UPDATE', '2026-12-01', 'root@localhost', '11', 'AFTER', '{\"id_producto\": 11, \"nombre\": \"prenda de prueba\", \"descripcion\": \"tela de seda\", \"precio\": 300, \"stock\": 14, \"categoria\": \"hoodies\", \"calificacion\": 5.00, \"estado\": \"activo\", \"foto_pro\": \"prod_6afef4d88d66b8.34118961.jpg\"}', '{\"id_producto\": 11, \"nombre\": \"prenda de prueba\", \"descripcion\": \"tela de seda\", \"precio\": 300, \"stock\": 14, \"categoria\": \"hoodies\", \"calificacion\": 5.00, \"estado\": \"activo\", \"foto_pro\": \"prod_6afef4d88d66b8.34118961.jpg\"}'),
+(92, 'pedidos', 'INSERT', '2026-12-01', 'root@localhost', '5', 'AFTER', NULL, '{\"id_pedido\": 5, \"id_usuario\": 6, \"total\": 200.00, \"estado\": \"pendiente\", \"metodo_pago\": \"QR / Transferencia\", \"direccion_envio\": \"zona avenida peru\", \"fecha_pedido\": \"2026-12-01 18:22:01\"}'),
+(93, 'detalle_pedidos', 'INSERT', '2026-12-01', 'root@localhost', '5', 'AFTER', NULL, '{\"id_detalle\": 5, \"id_pedido\": 5, \"id_variante\": 18, \"cantidad\": 1, \"precio_unitario\": 200.00}'),
+(94, 'productos', 'UPDATE', '2026-12-01', 'root@localhost', '10', 'AFTER', '{\"id_producto\": 10, \"nombre\": \"producto prueba\", \"descripcion\": \"de tela\", \"precio\": 200, \"stock\": 24, \"id_categoria\": 3, \"categoria\": \"hoodies\", \"calificacion\": 5.00, \"estado\": \"activo\", \"foto_pro\": \"prod_6afef4372f0017.45073073.jpg\"}', '{\"id_producto\": 10, \"nombre\": \"producto prueba\", \"descripcion\": \"de tela\", \"precio\": 200, \"stock\": 23, \"id_categoria\": 3, \"categoria\": \"hoodies\", \"calificacion\": 5.00, \"estado\": \"activo\", \"foto_pro\": \"prod_6afef4372f0017.45073073.jpg\"}'),
+(95, 'pedidos', 'UPDATE', '2026-12-01', 'root@localhost', '5', 'AFTER', '{\"id_pedido\": 5, \"id_usuario\": 6, \"total\": 200.00, \"estado\": \"pendiente\", \"metodo_pago\": \"QR / Transferencia\", \"direccion_envio\": \"zona avenida peru\", \"fecha_pedido\": \"2026-12-01 18:22:01\"}', '{\"id_pedido\": 5, \"id_usuario\": 6, \"total\": 200.00, \"estado\": \"entregado\", \"metodo_pago\": \"QR / Transferencia\", \"direccion_envio\": \"zona avenida peru\", \"fecha_pedido\": \"2026-12-01 18:22:01\"}'),
+(96, 'productos', 'UPDATE', '2026-12-01', 'root@localhost', '10', 'AFTER', '{\"id_producto\": 10, \"nombre\": \"producto prueba\", \"descripcion\": \"de tela\", \"precio\": 200, \"stock\": 23, \"id_categoria\": 3, \"categoria\": \"hoodies\", \"calificacion\": 5.00, \"estado\": \"activo\", \"foto_pro\": \"prod_6afef4372f0017.45073073.jpg\"}', '{\"id_producto\": 10, \"nombre\": \"producto prueba\", \"descripcion\": \"de tela\", \"precio\": 200, \"stock\": 23, \"id_categoria\": 3, \"categoria\": \"hoodies\", \"calificacion\": 5.00, \"estado\": \"activo\", \"foto_pro\": \"prod_6afef4372f0017.45073073.jpg\"}'),
+(97, 'productos', 'UPDATE', '2026-12-01', 'root@localhost', '2', 'AFTER', '{\"id_producto\": 2, \"nombre\": \"prueba2\", \"descripcion\": \"ropa de prueba de muestra pe prueba de cambios editar crud\", \"precio\": 67, \"stock\": 8, \"id_categoria\": 6, \"categoria\": \"baggy la ropa\", \"calificacion\": 4.00, \"estado\": \"activo\", \"foto_pro\": \"prueba2.jpg\"}', '{\"id_producto\": 2, \"nombre\": \"prueba2\", \"descripcion\": \"ropa de prueba de muestra pe prueba de cambios editar crud\", \"precio\": 67, \"stock\": 8, \"id_categoria\": 6, \"categoria\": \"baggy la ropa\", \"calificacion\": 3.00, \"estado\": \"activo\", \"foto_pro\": \"prueba2.jpg\"}'),
+(98, 'categorias', 'INSERT', '2026-12-01', 'root@localhost', '10', 'AFTER', NULL, '{\"id_categoria\": 10, \"nombre\": \"chaquetas\", \"estado\": \"activo\", \"creado_en\": \"2026-12-01 18:50:13\"}'),
+(99, 'productos', 'INSERT', '2026-12-01', 'root@localhost', '17', 'AFTER', NULL, '{\"id_producto\": 17, \"nombre\": \"prueba categoria\", \"descripcion\": \"tela de algodon\", \"precio\": 67, \"stock\": 30, \"id_categoria\": 10, \"categoria\": \"chaquetas\", \"calificacion\": 5.00, \"estado\": \"activo\", \"foto_pro\": \"prod_6b0f4f4ebf6c66.04312901.jpg\"}'),
+(100, 'variantes_producto', 'INSERT', '2026-12-01', 'root@localhost', '23', 'AFTER', NULL, '{\"id_variante\": 23, \"id_producto\": 17, \"talla\": \"s\", \"color\": \"negro\", \"foto1_pro\": \"prod_6b0f4f4ec13446.94466965.jpg\", \"foto2_pro\": \"prod_6b0f4f4ec1ac51.87910435.jpg\"}'),
+(101, 'usuarios', 'INSERT', '2026-12-01', 'root@localhost', '13', 'AFTER', NULL, '{\"id_usuario\": 13, \"nombre\": \"pruebaconexion\", \"apellido\": \"conexion\", \"email\": \"prueba@gmail.com\", \"password_hash\": \"$2y$10$xiz98EZUQZj84RBbb8hIuuPoExmOKkJU7SlioCkugzdtt4q.lr4kK\", \"telefono\": null, \"rol\": \"cliente\", \"foto_perfil\": \"default_user.jpg\", \"creado_en\": \"2026-12-01 21:09:59\"}'),
+(102, 'categorias', 'UPDATE', '2026-12-02', 'root@localhost', '7', 'AFTER', '{\"id_categoria\": 7, \"nombre\": \"1\", \"estado\": \"activo\", \"creado_en\": \"2026-12-01 17:15:40\"}', '{\"id_categoria\": 7, \"nombre\": \"1\", \"estado\": \"inactivo\", \"creado_en\": \"2026-12-01 17:15:40\"}'),
+(103, 'categorias', 'UPDATE', '2026-12-02', 'root@localhost', '7', 'AFTER', '{\"id_categoria\": 7, \"nombre\": \"1\", \"estado\": \"inactivo\", \"creado_en\": \"2026-12-01 17:15:40\"}', '{\"id_categoria\": 7, \"nombre\": \"1\", \"estado\": \"activo\", \"creado_en\": \"2026-12-01 17:15:40\"}'),
+(104, 'productos', 'INSERT', '2026-12-02', 'root@localhost', '18', 'AFTER', NULL, '{\"id_producto\": 18, \"nombre\": \"baggy chompa\", \"descripcion\": \"chompa de bagggy\", \"precio\": 56, \"stock\": 10, \"id_categoria\": 5, \"categoria\": \"Baggy\", \"calificacion\": 5.00, \"estado\": \"activo\", \"foto_pro\": \"prod_6b1008d08e9df0.40921415.jpg\"}'),
+(105, 'variantes_producto', 'INSERT', '2026-12-02', 'root@localhost', '24', 'AFTER', NULL, '{\"id_variante\": 24, \"id_producto\": 18, \"talla\": \"M\", \"color\": \"beish\", \"foto1_pro\": \"prod_6b1008d0909206.75364090.jpg\", \"foto2_pro\": \"prod_6b1008d0918438.53027137.png\"}'),
+(106, 'pedidos', 'INSERT', '2026-12-02', 'root@localhost', '6', 'AFTER', NULL, '{\"id_pedido\": 6, \"id_usuario\": 6, \"total\": 67.00, \"estado\": \"pendiente\", \"metodo_pago\": \"QR / Transferencia\", \"direccion_envio\": \"zona el prado\", \"fecha_pedido\": \"2026-12-02 08:40:30\"}'),
+(107, 'detalle_pedidos', 'INSERT', '2026-12-02', 'root@localhost', '6', 'AFTER', NULL, '{\"id_detalle\": 6, \"id_pedido\": 6, \"id_variante\": 14, \"cantidad\": 1, \"precio_unitario\": 67.00}'),
+(108, 'productos', 'UPDATE', '2026-12-02', 'root@localhost', '2', 'AFTER', '{\"id_producto\": 2, \"nombre\": \"prueba2\", \"descripcion\": \"ropa de prueba de muestra pe prueba de cambios editar crud\", \"precio\": 67, \"stock\": 8, \"id_categoria\": 6, \"categoria\": \"baggy la ropa\", \"calificacion\": 3.00, \"estado\": \"activo\", \"foto_pro\": \"prueba2.jpg\"}', '{\"id_producto\": 2, \"nombre\": \"prueba2\", \"descripcion\": \"ropa de prueba de muestra pe prueba de cambios editar crud\", \"precio\": 67, \"stock\": 7, \"id_categoria\": 6, \"categoria\": \"baggy la ropa\", \"calificacion\": 3.00, \"estado\": \"activo\", \"foto_pro\": \"prueba2.jpg\"}'),
+(109, 'subastas', 'UPDATE', '2026-12-02', 'root@localhost', '3', 'AFTER', '{\"id_subasta\": 3, \"id_producto\": 2, \"precio_base\": 200.00, \"precio_actual\": 470.00, \"incremento_minimo\": 10.00, \"fecha_inicio\": \"2026-11-18 20:30:00\", \"fecha_fin\": \"2026-11-25 21:15:00\", \"id_ganador\": 6, \"estado\": \"activa\"}', '{\"id_subasta\": 3, \"id_producto\": 2, \"precio_base\": 200.00, \"precio_actual\": 470.00, \"incremento_minimo\": 10.00, \"fecha_inicio\": \"2026-11-18 20:30:00\", \"fecha_fin\": \"2026-12-03 08:43:06\", \"id_ganador\": 6, \"estado\": \"activa\"}'),
+(110, 'subastas', 'INSERT', '2026-12-02', 'root@localhost', '4', 'AFTER', NULL, '{\"id_subasta\": 4, \"id_producto\": 13, \"precio_base\": 67.00, \"precio_actual\": 67.00, \"incremento_minimo\": 5.00, \"fecha_inicio\": \"2026-12-02 08:43:00\", \"fecha_fin\": \"2026-12-16 08:43:00\", \"id_ganador\": null, \"estado\": \"activa\"}'),
+(111, 'productos', 'INSERT', '2026-12-02', 'root@localhost', '19', 'AFTER', NULL, '{\"id_producto\": 19, \"nombre\": \"ropafachera\", \"descripcion\": \"tela\", \"precio\": 175, \"stock\": 4, \"id_categoria\": 5, \"categoria\": \"Baggy\", \"calificacion\": 5.00, \"estado\": \"activo\", \"foto_pro\": \"uploads/productos/default.webp\"}'),
+(112, 'variantes_producto', 'INSERT', '2026-12-02', 'root@localhost', '25', 'AFTER', NULL, '{\"id_variante\": 25, \"id_producto\": 19, \"talla\": \"3XL\", \"color\": \"beish\", \"foto1_pro\": \"default.jpg\", \"foto2_pro\": \"default.jpg\"}'),
+(113, 'productos', 'UPDATE', '2026-12-02', 'root@localhost', '19', 'AFTER', '{\"id_producto\": 19, \"nombre\": \"ropafachera\", \"descripcion\": \"tela\", \"precio\": 175, \"stock\": 4, \"id_categoria\": 5, \"categoria\": \"Baggy\", \"calificacion\": 5.00, \"estado\": \"activo\", \"foto_pro\": \"uploads/productos/default.webp\"}', '{\"id_producto\": 19, \"nombre\": \"ropafachera\", \"descripcion\": \"tela\", \"precio\": 175, \"stock\": 4, \"id_categoria\": 5, \"categoria\": \"Baggy\", \"calificacion\": 5.00, \"estado\": \"activo\", \"foto_pro\": \"prod_6b101e5fcb7bc7.69476733.jpg\"}'),
+(114, 'variantes_producto', 'UPDATE', '2026-12-02', 'root@localhost', '25', 'AFTER', '{\"id_variante\": 25, \"id_producto\": 19, \"talla\": \"3XL\", \"color\": \"beish\", \"foto1_pro\": \"default.jpg\", \"foto2_pro\": \"default.jpg\"}', '{\"id_variante\": 25, \"id_producto\": 19, \"talla\": \"3XL\", \"color\": \"beish\", \"foto1_pro\": \"default.jpg\", \"foto2_pro\": \"default.jpg\"}'),
+(115, 'productos', 'UPDATE', '2026-12-02', 'root@localhost', '19', 'AFTER', '{\"id_producto\": 19, \"nombre\": \"ropafachera\", \"descripcion\": \"tela\", \"precio\": 175, \"stock\": 4, \"id_categoria\": 5, \"categoria\": \"Baggy\", \"calificacion\": 5.00, \"estado\": \"activo\", \"foto_pro\": \"prod_6b101e5fcb7bc7.69476733.jpg\"}', '{\"id_producto\": 19, \"nombre\": \"ropafachera\", \"descripcion\": \"tela\", \"precio\": 175, \"stock\": 4, \"id_categoria\": 5, \"categoria\": \"Baggy\", \"calificacion\": 5.00, \"estado\": \"desactivado\", \"foto_pro\": \"prod_6b101e5fcb7bc7.69476733.jpg\"}'),
+(116, 'productos', 'UPDATE', '2026-12-02', 'root@localhost', '19', 'AFTER', '{\"id_producto\": 19, \"nombre\": \"ropafachera\", \"descripcion\": \"tela\", \"precio\": 175, \"stock\": 4, \"id_categoria\": 5, \"categoria\": \"Baggy\", \"calificacion\": 5.00, \"estado\": \"desactivado\", \"foto_pro\": \"prod_6b101e5fcb7bc7.69476733.jpg\"}', '{\"id_producto\": 19, \"nombre\": \"ropafachera\", \"descripcion\": \"tela\", \"precio\": 175, \"stock\": 4, \"id_categoria\": 5, \"categoria\": \"Baggy\", \"calificacion\": 5.00, \"estado\": \"activo\", \"foto_pro\": \"prod_6b101e5fcb7bc7.69476733.jpg\"}'),
+(117, 'pedidos', 'UPDATE', '2026-12-02', 'root@localhost', '4', 'AFTER', '{\"id_pedido\": 4, \"id_usuario\": 6, \"total\": 300.00, \"estado\": \"pendiente\", \"metodo_pago\": \"QR / Transferencia\", \"direccion_envio\": \"zona prado\", \"fecha_pedido\": \"2026-11-25 07:51:15\"}', '{\"id_pedido\": 4, \"id_usuario\": 6, \"total\": 300.00, \"estado\": \"\", \"metodo_pago\": \"QR / Transferencia\", \"direccion_envio\": \"zona prado\", \"fecha_pedido\": \"2026-11-25 07:51:15\"}'),
+(118, 'usuarios', 'UPDATE', '2026-12-02', 'root@localhost', '4', 'AFTER', '{\"id_usuario\": 4, \"nombre\": \"admin\", \"apellido\": \"istradorpro\", \"email\": \"andre@baggy.com\", \"telefono\": \"45456432\", \"rol\": \"admin\", \"foto_perfil\": \"default_user.jpg\", \"creado_en\": \"2026-11-07 17:59:54\"}', '{\"id_usuario\": 4, \"nombre\": \"admin\", \"apellido\": \"istradorpro\", \"email\": \"andre@baggy.com\", \"telefono\": \"45456432\", \"rol\": \"cliente\", \"foto_perfil\": \"default_user.jpg\", \"creado_en\": \"2026-11-07 17:59:54\"}'),
+(119, 'usuarios', 'INSERT', '2026-12-04', 'root@localhost', '14', 'AFTER', NULL, '{\"id_usuario\": 14, \"nombre\": \"gfdgfdg\", \"apellido\": \"gvhfh\", \"email\": \"andrles@gmail.com\", \"password_hash\": \"$2y$10$GQ4FNEtJzF0xnVe4Yv2JVe0yvIYeu/acrbmqYHBtCKuocxyVyCey.\", \"telefono\": \"5664\", \"rol\": \"cliente\", \"foto_perfil\": \"default_user.jpg\", \"creado_en\": \"2026-12-04 20:11:50\"}');
 
 -- --------------------------------------------------------
 
@@ -180,7 +225,8 @@ INSERT INTO `auditoria_subastas` (`id_auditoria`, `id_subasta`, `id_usuario`, `p
 (6, 2, 8, 100.00, 105.00, 'INCREMENTO_PRECIO', '2026-11-18 23:55:45'),
 (7, 3, 6, 200.00, 300.00, 'INCREMENTO_PRECIO', '2026-11-23 13:14:05'),
 (8, 3, 12, 300.00, 400.00, 'INCREMENTO_PRECIO', '2026-11-23 13:16:59'),
-(9, 3, 6, 400.00, 450.00, 'INCREMENTO_PRECIO', '2026-11-23 13:17:11');
+(9, 3, 6, 400.00, 450.00, 'INCREMENTO_PRECIO', '2026-11-23 13:17:11'),
+(10, 3, 6, 450.00, 470.00, 'INCREMENTO_PRECIO', '2026-11-25 11:53:24');
 
 -- --------------------------------------------------------
 
@@ -201,7 +247,8 @@ CREATE TABLE `carritos` (
 
 INSERT INTO `carritos` (`id_carrito`, `id_usuario`, `fecha_creacion`, `fecha_actualizacion`) VALUES
 (2, 6, '2026-11-19 02:45:10', '2026-11-19 02:45:10'),
-(3, 8, '2026-11-23 12:23:24', '2026-11-23 12:23:24');
+(3, 8, '2026-11-23 12:23:24', '2026-11-23 12:23:24'),
+(4, 9, '2026-12-05 00:05:48', '2026-12-05 00:05:48');
 
 -- --------------------------------------------------------
 
@@ -226,7 +273,9 @@ INSERT INTO `categorias` (`id_categoria`, `nombre`, `estado`, `creado_en`) VALUE
 (3, 'Hoodies', 'activo', '2026-12-01 21:15:40'),
 (4, 'Accesorios', 'activo', '2026-12-01 21:15:40'),
 (5, 'Baggy', 'activo', '2026-12-01 21:15:40'),
-(6, 'baggy la ropa', 'activo', '2026-12-01 21:15:40');
+(6, 'baggy la ropa', 'activo', '2026-12-01 21:15:40'),
+(7, '1', 'activo', '2026-12-01 21:15:40'),
+(10, 'chaquetas', 'activo', '2026-12-01 22:50:13');
 
 --
 -- Disparadores `categorias`
@@ -314,7 +363,10 @@ CREATE TABLE `detalle_pedidos` (
 INSERT INTO `detalle_pedidos` (`id_detalle`, `id_pedido`, `id_variante`, `cantidad`, `precio_unitario`) VALUES
 (1, 1, 16, 1, 50.00),
 (2, 2, 16, 1, 67.00),
-(3, 3, 18, 1, 200.00);
+(3, 3, 18, 1, 200.00),
+(4, 4, 19, 1, 300.00),
+(5, 5, 18, 1, 200.00),
+(6, 6, 14, 1, 67.00);
 
 --
 -- Disparadores `detalle_pedidos`
@@ -393,6 +445,14 @@ CREATE TABLE `items_carrito` (
   `fecha_agregado` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Volcado de datos para la tabla `items_carrito`
+--
+
+INSERT INTO `items_carrito` (`id_item`, `id_carrito`, `id_variante`, `cantidad`, `fecha_agregado`) VALUES
+(11, 2, 24, 1, '2026-12-02 13:32:12'),
+(12, 4, 15, 1, '2026-12-05 00:05:48');
+
 -- --------------------------------------------------------
 
 --
@@ -416,7 +476,10 @@ CREATE TABLE `pedidos` (
 INSERT INTO `pedidos` (`id_pedido`, `id_usuario`, `total`, `estado`, `metodo_pago`, `direccion_envio`, `fecha_pedido`) VALUES
 (1, 6, 50.00, 'entregado', 'Efectivo contra entrega', 'zona aenida peru pe', '2026-11-19 03:10:03'),
 (2, 6, 67.00, 'pendiente', 'QR / Transferencia', 'zona cementerio', '2026-11-19 13:10:46'),
-(3, 6, 200.00, 'pendiente', 'Efectivo contra entrega', 'AVENIDA PRADO', '2026-11-23 13:13:33');
+(3, 6, 200.00, 'pendiente', 'Efectivo contra entrega', 'AVENIDA PRADO', '2026-11-23 13:13:33'),
+(4, 6, 300.00, '', 'QR / Transferencia', 'zona prado', '2026-11-25 11:51:15'),
+(5, 6, 200.00, 'entregado', 'QR / Transferencia', 'zona avenida peru', '2026-12-01 22:22:01'),
+(6, 6, 67.00, 'pendiente', 'QR / Transferencia', 'zona el prado', '2026-12-02 12:40:30');
 
 --
 -- Disparadores `pedidos`
@@ -513,12 +576,16 @@ CREATE TABLE `productos` (
 --
 
 INSERT INTO `productos` (`id_producto`, `nombre`, `descripcion`, `precio`, `stock`, `id_categoria`, `categoria`, `calificacion`, `estado`, `foto_pro`) VALUES
-(2, 'prueba2', 'ropa de prueba de muestra pe prueba de cambios editar crud', 67, 8, 6, 'baggy la ropa', 4.00, 'activo', 'prueba2.jpg'),
+(2, 'prueba2', 'ropa de prueba de muestra pe prueba de cambios editar crud', 67, 7, 6, 'baggy la ropa', 3.00, 'activo', 'prueba2.jpg'),
 (8, 'Hoodie Street Classic', 'Polerón oversize de algodón friso premium', 180, 15, 3, 'hoodies', 5.00, 'activo', 'prueba3.jpg'),
 (9, 'tenis', 'tenis rojo', 123, 10, 4, 'accesorios', 4.50, 'activo', 'default.jpg'),
-(10, 'producto prueba', 'de tela', 200, 24, 3, 'hoodies', 5.00, 'activo', 'prod_6afef4372f0017.45073073.jpg'),
-(11, 'prenda de prueba', 'tela de seda', 300, 15, 3, 'hoodies', 5.00, 'activo', 'prod_6afef4d88d66b8.34118961.jpg'),
-(12, 'baggy pant', 'negros', 200, 5, 5, 'baggy', 5.00, 'activo', 'prod_6b0439baa02552.70927532.jpg');
+(10, 'producto prueba', 'de tela', 200, 23, 3, 'hoodies', 5.00, 'activo', 'prod_6afef4372f0017.45073073.jpg'),
+(11, 'prenda de prueba', 'tela de seda', 300, 14, 3, 'hoodies', 5.00, 'activo', 'prod_6afef4d88d66b8.34118961.jpg'),
+(12, 'baggy pant', 'negros', 200, 5, 5, 'baggy', 5.00, 'activo', 'prod_6b0439baa02552.70927532.jpg'),
+(13, 'baggy cargo', 'pantalon de tela', 450, 0, 7, '1', 5.00, 'activo', 'prod_6b06ced5872f37.59661547.jpg'),
+(17, 'prueba categoria', 'tela de algodon', 67, 30, 10, 'chaquetas', 5.00, 'activo', 'prod_6b0f4f4ebf6c66.04312901.jpg'),
+(18, 'baggy chompa', 'chompa de bagggy', 56, 10, 5, 'Baggy', 5.00, 'activo', 'prod_6b1008d08e9df0.40921415.jpg'),
+(19, 'ropafachera', 'tela', 175, 4, 5, 'Baggy', 5.00, 'activo', 'prod_6b101e5fcb7bc7.69476733.jpg');
 
 --
 -- Disparadores `productos`
@@ -698,7 +765,8 @@ INSERT INTO `pujas` (`id_puja`, `id_subasta`, `id_usuario`, `monto`, `fecha_puja
 (6, 2, 8, 105.00, '2026-11-18 23:55:45'),
 (7, 3, 6, 300.00, '2026-11-23 13:14:05'),
 (8, 3, 12, 400.00, '2026-11-23 13:16:59'),
-(9, 3, 6, 450.00, '2026-11-23 13:17:11');
+(9, 3, 6, 450.00, '2026-11-23 13:17:11'),
+(10, 3, 6, 470.00, '2026-11-25 11:53:24');
 
 --
 -- Disparadores `pujas`
@@ -751,6 +819,30 @@ DELIMITER ;
 -- --------------------------------------------------------
 
 --
+-- Estructura de tabla para la tabla `resenas`
+--
+
+CREATE TABLE `resenas` (
+  `id_resena` int(11) NOT NULL,
+  `id_producto` int(240) NOT NULL,
+  `id_usuario` int(11) NOT NULL,
+  `id_pedido` int(11) NOT NULL,
+  `puntuacion` tinyint(1) NOT NULL CHECK (`puntuacion` between 1 and 5),
+  `comentario` text DEFAULT NULL,
+  `fecha_creacion` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Volcado de datos para la tabla `resenas`
+--
+
+INSERT INTO `resenas` (`id_resena`, `id_producto`, `id_usuario`, `id_pedido`, `puntuacion`, `comentario`, `fecha_creacion`) VALUES
+(1, 10, 6, 5, 5, 'q buena tela lo volveria a comprar fan de la compra', '2026-12-01 22:46:21'),
+(2, 2, 6, 1, 3, 'mala tela', '2026-12-01 22:49:04');
+
+-- --------------------------------------------------------
+
+--
 -- Estructura de tabla para la tabla `subastas`
 --
 
@@ -772,7 +864,8 @@ CREATE TABLE `subastas` (
 
 INSERT INTO `subastas` (`id_subasta`, `id_producto`, `precio_base`, `precio_actual`, `incremento_minimo`, `fecha_inicio`, `fecha_fin`, `id_ganador`, `estado`) VALUES
 (2, 2, 300.00, 105.00, 5.00, '2026-11-18 08:52:00', '2026-11-18 20:03:00', 8, 'activa'),
-(3, 2, 200.00, 450.00, 10.00, '2026-11-18 20:30:00', '2026-11-25 21:15:00', 6, 'activa');
+(3, 2, 200.00, 470.00, 10.00, '2026-11-18 20:30:00', '2026-12-03 08:43:06', 6, 'activa'),
+(4, 13, 67.00, 67.00, 5.00, '2026-12-02 08:43:00', '2026-12-16 08:43:00', NULL, 'activa');
 
 --
 -- Disparadores `subastas`
@@ -937,14 +1030,16 @@ CREATE TABLE `usuarios` (
 
 INSERT INTO `usuarios` (`id_usuario`, `nombre`, `apellido`, `email`, `password_hash`, `telefono`, `rol`, `foto_perfil`, `creado_en`) VALUES
 (3, 'andres', 'flores', 'andrelex602@gmail.com', '$2y$10$7SHK3sV.SizGCKsdVasCk.Wa4g7JHaeHeUU/0BUb9jmRt9YVnwMri', NULL, 'cliente', 'user_3_1795006467.jpg', '2026-11-07 03:43:37'),
-(4, 'admin', 'istradorpro', 'andre@baggy.com', '$2y$10$PTnNr7sd8QgBef7ovDQqGuJtlBiJ98d5MyBZr7Y3Qf6aenkxUvjDu', '45456432', 'admin', 'default_user.jpg', '2026-11-07 21:59:54'),
-(6, 'baagy', 'elbaggy', 'baggycliente@gmai.com', '$2y$10$26FITacntRneSvREmSs8aOKanjacpI4ysjK8JdcjKgHXb0bK5snn6', '78842399', 'cliente', 'user_6_1794447693.jpg', '2026-11-09 15:50:46'),
+(4, 'admin', 'istradorpro', 'andre@baggy.com', '$2y$10$PTnNr7sd8QgBef7ovDQqGuJtlBiJ98d5MyBZr7Y3Qf6aenkxUvjDu', '45456432', 'cliente', 'default_user.jpg', '2026-11-07 21:59:54'),
+(6, 'baagy', 'elbaggy', 'baggycliente@gmai.com', '$2y$10$26FITacntRneSvREmSs8aOKanjacpI4ysjK8JdcjKgHXb0bK5snn6', '78842399', 'cliente', 'user_6_1795607932.jpg', '2026-11-09 15:50:46'),
 (7, 'prueba', 'insert', 'andrelex6024@gmail.com', '$2y$10$e9reZUpGwG.xAArRIwm3tOprtC7RUK8gxDqY8Ed2QjFVXXtQ97s5.', NULL, 'cliente', 'default_user.jpg', '2026-11-16 13:38:16'),
 (8, 'subastador', 'elsubastador', 'subastador@gmail.com', '$2y$10$ZjWi4n7Zbax19B9Gpi1v7uARCA7EaEZrxSjF4nHf8ItsgFxPqo8lu', NULL, 'subastador', 'default_user.jpg', '2026-11-18 11:42:12'),
 (9, 'admin', 'admin', 'admin@gmail.com', '$2y$10$.kD2D72uLh6OgWq/uMg7o.nXFtZNJxz99M4exrJ2qkwVq/dMYcFhK', NULL, 'admin', 'default_user.jpg', '2026-11-18 12:46:36'),
 (10, 'juanito', 'torr', 'juan@gmail.com', '$2y$10$n5n0G/.DITPreNpooiRZm.fx/CpQxnDycb.LArYv1zwHR0YrTSXEy', NULL, 'cliente', 'default_user.jpg', '2026-11-18 12:49:56'),
 (11, 'franz', 'luna', 'franz@gmail.com', '$2y$10$.BGp7sS4FkxmmFBsLgriW.f4yJcf5TUriczjv56WsFAkUaE7zlrDG', NULL, 'asesor', 'default_user.jpg', '2026-11-19 13:02:49'),
-(12, 'sofia', 'ibanes', 'sofia@gmail.com', '$2y$10$tafoJEf48IpF05hvkKYEg.kb4utfWHqmlQgLV3gc3yXkulSllfmKu', NULL, 'cliente', 'default_user.jpg', '2026-11-23 13:15:58');
+(12, 'sofia', 'ibanes', 'sofia@gmail.com', '$2y$10$tafoJEf48IpF05hvkKYEg.kb4utfWHqmlQgLV3gc3yXkulSllfmKu', NULL, 'asesor', 'user_12_1795608005.jpg', '2026-11-23 13:15:58'),
+(13, 'pruebaconexion', 'conexion', 'prueba@gmail.com', '$2y$10$xiz98EZUQZj84RBbb8hIuuPoExmOKkJU7SlioCkugzdtt4q.lr4kK', NULL, 'cliente', 'default_user.jpg', '2026-12-02 01:09:59'),
+(14, 'gfdgfdg', 'gvhfh', 'andrles@gmail.com', '$2y$10$GQ4FNEtJzF0xnVe4Yv2JVe0yvIYeu/acrbmqYHBtCKuocxyVyCey.', '5664', 'cliente', 'default_user.jpg', '2026-12-05 00:11:50');
 
 --
 -- Disparadores `usuarios`
@@ -1089,7 +1184,11 @@ INSERT INTO `variantes_producto` (`id_variante`, `id_producto`, `talla`, `color`
 (18, 10, 'S', 'beish', 'prod_6afef437301419.29742235.jpg', 'prod_6afef43730b729.09500114.jpg'),
 (19, 11, 'S', 'beish', 'prod_6afef4d88f7bc9.54413232.jpg', 'prod_6afef4d89000d8.42361244.jpg'),
 (20, 12, 'M', 'AZUL', 'prod_6b0439baa19ae2.61778868.jpg', 'prod_6b0439baa1e098.28816328.jpg'),
-(21, 12, 'M', 'ROJOS', 'default.jpg', 'default.jpg');
+(21, 12, 'M', 'ROJOS', 'default.jpg', 'default.jpg'),
+(22, 13, '?', 'negro', 'prod_6b06ced58970d7.35013968.jpg', 'prod_6b06ced589bc73.97497540.jpg'),
+(23, 17, 's', 'negro', 'prod_6b0f4f4ec13446.94466965.jpg', 'prod_6b0f4f4ec1ac51.87910435.jpg'),
+(24, 18, 'M', 'beish', 'prod_6b1008d0909206.75364090.jpg', 'prod_6b1008d0918438.53027137.png'),
+(25, 19, '3XL', 'beish', 'default.jpg', 'default.jpg');
 
 --
 -- Disparadores `variantes_producto`
@@ -1235,6 +1334,15 @@ ALTER TABLE `pujas`
   ADD KEY `idx_pujas_subasta_monto` (`id_subasta`,`monto`);
 
 --
+-- Indices de la tabla `resenas`
+--
+ALTER TABLE `resenas`
+  ADD PRIMARY KEY (`id_resena`),
+  ADD UNIQUE KEY `uq_resena_usuario_producto` (`id_usuario`,`id_producto`),
+  ADD KEY `idx_resenas_producto` (`id_producto`),
+  ADD KEY `idx_resenas_pedido` (`id_pedido`);
+
+--
 -- Indices de la tabla `subastas`
 --
 ALTER TABLE `subastas`
@@ -1267,73 +1375,79 @@ ALTER TABLE `variantes_producto`
 -- AUTO_INCREMENT de la tabla `auditoria`
 --
 ALTER TABLE `auditoria`
-  MODIFY `id_auditoria` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=66;
+  MODIFY `id_auditoria` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=120;
 
 --
 -- AUTO_INCREMENT de la tabla `auditoria_subastas`
 --
 ALTER TABLE `auditoria_subastas`
-  MODIFY `id_auditoria` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id_auditoria` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT de la tabla `carritos`
 --
 ALTER TABLE `carritos`
-  MODIFY `id_carrito` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id_carrito` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT de la tabla `categorias`
 --
 ALTER TABLE `categorias`
-  MODIFY `id_categoria` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id_categoria` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT de la tabla `detalle_pedidos`
 --
 ALTER TABLE `detalle_pedidos`
-  MODIFY `id_detalle` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id_detalle` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT de la tabla `items_carrito`
 --
 ALTER TABLE `items_carrito`
-  MODIFY `id_item` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id_item` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 
 --
 -- AUTO_INCREMENT de la tabla `pedidos`
 --
 ALTER TABLE `pedidos`
-  MODIFY `id_pedido` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id_pedido` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT de la tabla `productos`
 --
 ALTER TABLE `productos`
-  MODIFY `id_producto` int(240) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
+  MODIFY `id_producto` int(240) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
 
 --
 -- AUTO_INCREMENT de la tabla `pujas`
 --
 ALTER TABLE `pujas`
-  MODIFY `id_puja` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id_puja` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+
+--
+-- AUTO_INCREMENT de la tabla `resenas`
+--
+ALTER TABLE `resenas`
+  MODIFY `id_resena` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT de la tabla `subastas`
 --
 ALTER TABLE `subastas`
-  MODIFY `id_subasta` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id_subasta` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT de la tabla `usuarios`
 --
 ALTER TABLE `usuarios`
-  MODIFY `id_usuario` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
+  MODIFY `id_usuario` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
 -- AUTO_INCREMENT de la tabla `variantes_producto`
 --
 ALTER TABLE `variantes_producto`
-  MODIFY `id_variante` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
+  MODIFY `id_variante` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
 
 --
 -- Restricciones para tablas volcadas
@@ -1377,6 +1491,14 @@ ALTER TABLE `productos`
 ALTER TABLE `pujas`
   ADD CONSTRAINT `pujas_ibfk_1` FOREIGN KEY (`id_subasta`) REFERENCES `subastas` (`id_subasta`) ON DELETE CASCADE,
   ADD CONSTRAINT `pujas_ibfk_2` FOREIGN KEY (`id_usuario`) REFERENCES `usuarios` (`id_usuario`) ON DELETE CASCADE;
+
+--
+-- Filtros para la tabla `resenas`
+--
+ALTER TABLE `resenas`
+  ADD CONSTRAINT `fk_resenas_pedido` FOREIGN KEY (`id_pedido`) REFERENCES `pedidos` (`id_pedido`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_resenas_producto` FOREIGN KEY (`id_producto`) REFERENCES `productos` (`id_producto`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_resenas_usuario` FOREIGN KEY (`id_usuario`) REFERENCES `usuarios` (`id_usuario`) ON DELETE CASCADE;
 
 --
 -- Filtros para la tabla `subastas`

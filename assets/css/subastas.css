@@ -511,3 +511,27 @@ body {
     font-weight: 600;
     color: #444;
 }
+
+.tab-oculta {
+    display: none !important;
+}
+
+.badge-proxima {
+    background: #d97706;
+}
+
+.badge-finalizada {
+    background: #475569;
+}
+
+.cronometro-finalizado {
+    color: #cbd5e1;
+}
+
+.sin-subastas {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: #64748b;
+    padding: 40px 16px;
+    font-size: 1rem;
+}

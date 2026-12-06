@@ -4,11 +4,20 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 require_once __DIR__ . '/../config/conexion.php';
+require_once __DIR__ . '/../includes/registrar_visita.php';
+registrarVisitaTienda($pdo);
 
 $busqueda = isset($_GET['q']) ? trim($_GET['q']) : '';
 $orden = isset($_GET['orden']) ? trim($_GET['orden']) : 'destacados';
 
-$sql = "SELECT id_producto, nombre, precio, categoria, calificacion, estado, foto_pro FROM productos WHERE estado = 'activo'";
+$sql = "SELECT p.id_producto, p.nombre, p.precio, p.id_categoria, p.categoria, p.calificacion, p.estado, p.foto_pro,
+               pr.id_promocion, pr.titulo AS promo_titulo, pr.porcentaje AS promo_porcentaje
+        FROM productos p
+        LEFT JOIN promociones_categoria pr 
+               ON p.id_categoria = pr.id_categoria 
+              AND pr.estado = 'activo' 
+              AND NOW() BETWEEN pr.fecha_inicio AND pr.fecha_fin
+        WHERE p.estado = 'activo'";
 $params = [];
 
 if ($busqueda !== '') {
@@ -91,6 +100,14 @@ $productos = $stmt->fetchAll();
         <?php foreach ($productos as $producto): ?>
             <?php 
             $ruta_imagen = !empty($producto['foto_pro']) ? '../public/uploads/productos/' . $producto['foto_pro'] : '../public/uploads/default.jpg';
+            $tiene_descuento = !empty($producto['promo_porcentaje']) && $producto['promo_porcentaje'] > 0;
+            $precio_original = (float)$producto['precio'];
+            $precio_final = $precio_original;
+
+            if ($tiene_descuento) {
+                $descuento = $precio_original * ($producto['promo_porcentaje'] / 100);
+                $precio_final = round($precio_original - $descuento, 2);
+            }
             ?>
 
             <div class="card">
@@ -99,7 +116,9 @@ $productos = $stmt->fetchAll();
                         <img src="<?php echo htmlspecialchars($ruta_imagen); ?>" alt="<?php echo htmlspecialchars($producto['nombre']); ?>" class="card-img">
                     </a>
 
-                    <?php if ($producto['calificacion'] >= 4.5): ?>
+                    <?php if ($tiene_descuento): ?>
+                        <span class="badge-promo">-<?php echo intval($producto['promo_porcentaje']); ?>%</span>
+                    <?php elseif ($producto['calificacion'] >= 4.5): ?>
                         <span class="badge-bestseller">POPULAR</span>
                     <?php endif; ?>
 
@@ -122,7 +141,14 @@ $productos = $stmt->fetchAll();
                     </div>
 
                     <h3 class="card-title"><?php echo htmlspecialchars($producto['nombre']); ?></h3>
-                    <div class="card-price"><?php echo number_format($producto['precio'], 2); ?> Bs</div>
+                    <div class="card-price-container">
+                        <?php if ($tiene_descuento): ?>
+                            <span class="card-price-original"><?php echo number_format($precio_original, 2); ?> Bs</span>
+                            <span class="card-price-discounted"><?php echo number_format($precio_final, 2); ?> Bs</span>
+                        <?php else: ?>
+                            <span class="card-price"><?php echo number_format($precio_original, 2); ?> Bs</span>
+                        <?php endif; ?>
+                    </div>
 
                     <button class="btn-add" data-id="<?php echo $producto['id_producto']; ?>" type="button">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
@@ -139,5 +165,6 @@ $productos = $stmt->fetchAll();
 </div>
 
     <script src="../assets/js/carrito.js"></script>
+    <script src="../assets/js/wishlist.js"></script>
 </body>
 </html>

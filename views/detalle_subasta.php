@@ -52,8 +52,10 @@ $foto_portada = (!empty($subasta['foto_pro']) && file_exists($ruta_disco . $suba
     ? '../public/uploads/productos/' . $subasta['foto_pro']
     : '../public/uploads/default.jpg';
 
+$tiempo_inicio_timestamp = strtotime($subasta['fecha_inicio']);
 $tiempo_fin_timestamp = strtotime($subasta['fecha_fin']);
 $es_finalizada = ($subasta['estado'] === 'finalizada' || $tiempo_fin_timestamp <= time());
+$es_proxima = (!$es_finalizada && $tiempo_inicio_timestamp > time());
 $minimo_siguiente = (float)$subasta['precio_actual'] + (float)$subasta['incremento_minimo'];
 $usuario_autenticado = isset($_SESSION['id_usuario']);
 ?>
@@ -95,11 +97,12 @@ $usuario_autenticado = isset($_SESSION['id_usuario']);
                 <div class="auction-badge <?= $es_finalizada ? 'finalizada' : '' ?>" 
                      id="reloj-subasta" 
                      data-fin="<?= $subasta['fecha_fin'] ?>"
-                     data-fin-ms="<?= $tiempo_fin_timestamp * 1000 ?>">
-                    <?= $es_finalizada ? 'SUBASTA FINALIZADA' : 'TIEMPO RESTANTE: Calculando...' ?>
+                     data-fin-ms="<?= $tiempo_fin_timestamp * 1000 ?>"
+                     data-inicio-ms="<?= $es_proxima ? ($tiempo_inicio_timestamp * 1000) : '' ?>">
+                    <?= $es_finalizada ? 'SUBASTA FINALIZADA' : ($es_proxima ? 'INICIA EL ' . date('d/m/Y H:i', $tiempo_inicio_timestamp) : 'TIEMPO RESTANTE: Calculando...') ?>
                 </div>
 
-                <span class="category-tag">LOTE #<?= str_pad($subasta['id_subasta'], 3, '0', STR_PAD_LEFT) ?> • <?= $es_finalizada ? 'SUBASTA FINALIZADA' : 'SUBASTA EN VIVO' ?></span>
+                <span class="category-tag">LOTE #<?= str_pad($subasta['id_subasta'], 3, '0', STR_PAD_LEFT) ?> • <?= $es_finalizada ? 'SUBASTA FINALIZADA' : ($es_proxima ? 'PRÓXIMA SUBASTA' : 'SUBASTA EN VIVO') ?></span>
                 <h1 class="product-title"><?= htmlspecialchars($subasta['nombre']) ?></h1>
                 <p class="product-desc"><?= nl2br(htmlspecialchars($subasta['descripcion'] ?? 'Prenda de edición exclusiva de BaggyCulture.')) ?></p>
                 
@@ -115,6 +118,12 @@ $usuario_autenticado = isset($_SESSION['id_usuario']);
                     <div class="subasta-concluida-box">
                         <h3>Esta subasta ha concluido</h3>
                         <p>No se admiten más ofertas para este lote.</p>
+                    </div>
+                <?php elseif ($es_proxima): ?>
+                    <!-- Subasta Próxima -->
+                    <div class="subasta-concluida-box">
+                        <h3>Esta subasta aún no inicia</h3>
+                        <p>Podrás pujar a partir del <?= date('d/m/Y H:i', $tiempo_inicio_timestamp) ?>.</p>
                     </div>
                 <?php elseif (!$usuario_autenticado): ?>
                     <!-- Usuario no autenticado -->

@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (data.status === 'auth_required') {
                     alert('Debes iniciar sesión para agregar prendas a tu carrito.');
-                    window.location.href = 'login.php'; 
+                    window.location.href = '../views/catalogo.php'; 
                     return;
                 }
 

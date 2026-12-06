@@ -197,6 +197,121 @@ try {
   </div>
 </section>
 
+        <!-- Reporte de Ventas e Ingresos (Rendimiento Financiero) -->
+        <section class="financial-report-section" id="reporteFinanciero">
+            <div class="financial-header">
+                <div>
+                    <h2 class="financial-title">Ventas e Ingresos (Rendimiento Financiero)</h2>
+                    <p class="financial-subtitle">Resumen por período, ticket promedio, métodos de pago y tasa de conversión.</p>
+                </div>
+                <div class="financial-controls no-print">
+                    <select id="filtroPeriodoFinanciero" class="fin-select" aria-label="Seleccionar período">
+                        <option value="diario">Diario (14 días)</option>
+                        <option value="semanal">Semanal (12 semanas)</option>
+                        <option value="mensual" selected>Mensual (12 meses)</option>
+                        <option value="anual">Anual (5 años)</option>
+                    </select>
+                    <button type="button" id="btnImprimirReporte" class="fin-btn fin-btn-secondary"> Imprimir</button>
+                    <button type="button" id="btnDescargarCSV" class="fin-btn fin-btn-primary"> Descargar CSV</button>
+                </div>
+            </div>
+
+            <div class="fin-kpi-grid">
+                <article class="fin-kpi-card">
+                    <span class="fin-kpi-label">Ingresos Brutos</span>
+                    <strong class="fin-kpi-value" id="finBruto">Bs. 0.00</strong>
+                </article>
+                <article class="fin-kpi-card">
+                    <span class="fin-kpi-label">Descuentos Aplicados</span>
+                    <strong class="fin-kpi-value text-amber" id="finDescuentos">Bs. 0.00</strong>
+                </article>
+                <article class="fin-kpi-card">
+                    <span class="fin-kpi-label">Costos de Envío</span>
+                    <strong class="fin-kpi-value" id="finEnvio">Bs. 0.00</strong>
+                </article>
+                <article class="fin-kpi-card">
+                    <span class="fin-kpi-label">Ingreso Neto</span>
+                    <strong class="fin-kpi-value text-green" id="finNeto">Bs. 0.00</strong>
+                </article>
+                <article class="fin-kpi-card">
+                    <span class="fin-kpi-label">Ticket Promedio</span>
+                    <strong class="fin-kpi-value text-blue" id="finTicket">Bs. 0.00</strong>
+                </article>
+                <article class="fin-kpi-card">
+                    <span class="fin-kpi-label">Tasa de Conversión</span>
+                    <strong class="fin-kpi-value text-gold" id="finConversion">0.00%</strong>
+                    <small class="fin-kpi-sub" id="finConversionSub">0 compras / 0 visitas</small>
+                </article>
+            </div>
+
+            <div class="charts-grid fin-charts-grid">
+                <article class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Evolución de Ingresos por Período</h3>
+                        <p class="chart-subtitle">Ingreso neto vs. descuentos aplicados</p>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="chartIngresosPeriodo"></canvas>
+                    </div>
+                </article>
+
+                <article class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Ventas por Método de Pago</h3>
+                        <p class="chart-subtitle">Distribución según pasarela o método</p>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="chartMetodosPago"></canvas>
+                    </div>
+                </article>
+            </div>
+
+            <div class="tables-grid fin-tables-grid">
+                <article class="table-card">
+                    <div class="table-card-header">
+                        <h3 class="table-title">Detalle por Período</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Período</th>
+                                    <th>Pedidos</th>
+                                    <th>Bruto</th>
+                                    <th>Descuentos</th>
+                                    <th>Envío</th>
+                                    <th>Neto</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyPeriodosFinancieros">
+                                <tr><td colspan="6" class="empty-cell">Cargando reporte...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <article class="table-card">
+                    <div class="table-card-header">
+                        <h3 class="table-title">Desglose por Método de Pago</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Método de Pago</th>
+                                    <th>Pedidos</th>
+                                    <th>Total Ventas</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyMetodosPago">
+                                <tr><td colspan="3" class="empty-cell">Cargando métodos...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            </div>
+        </section>
+
 
 
 <!-- Sección Tablas Rápidas -->
@@ -335,5 +450,6 @@ try {
     </main>
 
     <script src="../../assets/js/dashboard_kpis.js"></script>
+    <script src="../../assets/js/reporte_financiero.js"></script>
 </body>
 </html>

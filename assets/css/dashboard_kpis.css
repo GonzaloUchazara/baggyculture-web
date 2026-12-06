@@ -297,3 +297,174 @@
   font-size: 0.75rem;
   color: #9ca3af;
 }
+
+/* =========================================
+   REPORTE FINANCIERO (VENTAS E INGRESOS)
+   ========================================= */
+.financial-report-section {
+  width: 100%;
+  max-width: 1350px;
+  margin: 0 auto 2.5rem auto;
+  padding: 0 1rem;
+  box-sizing: border-box;
+}
+
+.financial-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.financial-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #f9fafb;
+}
+
+.financial-subtitle {
+  margin: 0.25rem 0 0 0;
+  font-size: 0.82rem;
+  color: #9ca3af;
+}
+
+.financial-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.fin-select {
+  background-color: #161618;
+  color: #f3f4f6;
+  border: 1px solid #2a2a2e;
+  border-radius: 8px;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.85rem;
+  outline: none;
+  cursor: pointer;
+}
+
+.fin-btn {
+  border: 1px solid #2a2a2e;
+  border-radius: 8px;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.fin-btn-secondary {
+  background-color: #1f1f23;
+  color: #f3f4f6;
+}
+
+.fin-btn-secondary:hover {
+  border-color: #4b5563;
+  background-color: #27272c;
+}
+
+.fin-btn-primary {
+  background-color: #eab308;
+  color: #111827;
+  border-color: #eab308;
+}
+
+.fin-btn-primary:hover {
+  background-color: #ca8a04;
+}
+
+.fin-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.fin-kpi-card {
+  background-color: #161618;
+  border: 1px solid #2a2a2e;
+  border-radius: 10px;
+  padding: 1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.fin-kpi-label {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #9ca3af;
+  font-weight: 600;
+}
+
+.fin-kpi-value {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.fin-kpi-value.text-green { color: #10b981; }
+.fin-kpi-value.text-amber { color: #f59e0b; }
+.fin-kpi-value.text-blue  { color: #3b82f6; }
+.fin-kpi-value.text-gold  { color: #eab308; }
+
+.fin-kpi-sub {
+  font-size: 0.72rem;
+  color: #6b7280;
+}
+
+.fin-charts-grid {
+  margin-bottom: 1.5rem;
+}
+
+.fin-tables-grid {
+  margin-top: 0.5rem;
+}
+
+@media print {
+  body.admin-body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  nav,
+  header.section-header,
+  .kpi-container,
+  .charts-container,
+  .tables-container,
+  .actions-container,
+  .no-print {
+    display: none !important;
+  }
+
+  .financial-report-section {
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .financial-title,
+  .chart-title,
+  .table-title,
+  .fin-kpi-value,
+  .custom-table th,
+  .custom-table td {
+    color: #111827 !important;
+  }
+
+  .fin-kpi-card,
+  .chart-card,
+  .table-card {
+    background: #ffffff !important;
+    border: 1px solid #d1d5db !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}
